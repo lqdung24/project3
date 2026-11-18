@@ -1,0 +1,992 @@
+                                                                                                                                                                                          1
+
+
+
+
+                                                      Reinforcement Learning based Multi-Access
+                                                      Control and Battery Prediction with Energy
+                                                              Harvesting in IoT Systems
+                                                 Man Chu, Hang Li, Member, IEEE, Xuewen Liao, Member, IEEE, and Shuguang Cui, Fellow, IEEE
+
+
+
+                                              Abstract—Energy harvesting (EH) is a promising technique to                  for IoT applications [6] [7]. Accordingly, EH has been being
+
+
+
+
+arXiv:1805.05929v2 [eess.SP] 21 Sep 2018
+                                           fulfill the long-term and self-sustainable operations for Internet              intensively discussed for supporting the future IoT systems,
+                                           of things (IoT) systems. In this paper, we study the joint access               in D2D communications, wireless sensor networks, and fu-
+                                           control and battery prediction problems in a small-cell IoT sys-
+                                           tem including multiple EH user equipments (UEs) and one base                    ture cellular networks [8] [9]. Fundamentally, the amount of
+                                           station (BS) with limited uplink access channels. Each UE has                   harvested energy may be unpredictable due to the stochastic
+                                           a rechargeable battery with finite capacity. The system control                 nature of energy sources, i.e., energy arrives at random times
+                                           is modeled as a Markov decision process without complete prior                  and in arbitrary amounts, which poses great challenges to
+                                           knowledge assumed at the BS, which also deals with large sizes                  researchers [5] [10]. It can be expected that how to handle
+                                           in both state and action spaces. First, to handle the access control
+                                           problem assuming causal battery and channel state information,                  the dynamics of the harvested energy would be a key design
+                                           we propose a scheduling algorithm that maximizes the uplink                     issue in EH based wireless communication systems.
+                                           transmission sum rate based on reinforcement learning (RL) with
+                                           deep Q-network (DQN) enhancement. Second, for the battery
+                                           prediction problem, with a fixed round-robin access control policy              A. Related Works and Motivations
+                                           adopted, we develop a RL based algorithm to minimize the
+                                           prediction loss (error) without any model knowledge about the                      In general, the related research works on EH based systems
+                                           energy source and energy arrival process. Finally, the joint access             could be categorized into two classes based on the availabil-
+                                           control and battery prediction problem is investigated, where we                ity of the knowledge about energy arrivals. The first class
+                                           propose a two-layer RL network to simultaneously deal with                      comprises offline approaches that require complete non-causal
+                                           maximizing the sum rate and minimizing the prediction loss: the                 knowledge of the considered stochastic system, which are
+                                           first layer is for battery prediction, the second layer generates the
+                                           access policy based on the output from the first layer. Experiment              usually adopted to derive the performance upper bounds [11]
+                                           results show that the three proposed RL algorithms can achieve                  [12] [13]. In particular, the optimal uplink resource allocation
+                                           better performances compared with existing benchmarks.                          was investigated in [12] for the scenario where two EH users
+                                             Index Terms—Internet of things, energy harvesting, reinforce-                 first harvested energy from the wireless signals and then
+                                           ment learning, access control , battery prediction.                             cooperatively sent information to the access point. Also, the
+                                                                                                                           optimal packet scheduling over multiple access channels was
+                                                                                                                           studied in [13], with the goal of minimizing the time by which
+                                                                     I. I NTRODUCTION                                      all packets from both users are delivered to the destination.
+                                              The Internet of things (IoT) has a crucial need for long-term                   The second class comprises online approaches [14] [15]
+                                           or self-sustainable operations to support various applications                  [16]. Authors in [14] studied a multi-access wireless system
+                                           [1] [2]. In recent years, energy harvesting (EH) has been                       with EH transmitters, and the access problem was modeled
+                                           recognized as an emerging technique that may significantly                      as a partially observable Markov decision process (POMDP).
+                                           increase the network lifetime and help reduce the greenhouse                    In [15], the optimal power control policies for EH nodes in
+                                           gas emissions in general wireless applications [3] [4] [5].                     a multi-access system was considered, where a dam model
+                                           This technology trend provides a promising energy solution                      was constructed to capture the dynamics of the EH process.
+                                                                                                                           In these approaches, some statistic knowledge regarding the
+                                              This work was accepted in part at the IEEE GLOBECOM, Abu                     dynamic system should be known at the transmitters [16]. In
+                                           Dhabi, UAE, 2018. The work was supported in part by grant NSFC-
+                                           61629101, by NSF with grants DMS-1622433, AST-1547436, ECCS-                    many practical applications, the complete non-casual knowl-
+                                           1659025, and by Shenzhen Fundamental Research Fund under Grants No.             edge or even statistical knowledge of the system dynamics
+                                           KQTD2015033114415450 and No. ZDSYS201707251409055.                              (including both the channel and energy parts) might not be
+                                              M. Chu and X. Liao are with the Department of Information and Communi-
+                                           cation Engineering, Xi’an Jiaotong University, Xi’an, 710049, China (e-mail:    available, especially when the EH processes are non-stationary
+                                           cmcc 1989414@stu.xjtu.edu.cn, yeplos@mail.xjtu.edu.cn).                         or from sources with unknown distributions. For example, in
+                                              H. Li is with the Shenzhen Research Institute of Big Data, Shenzhen, China   a wireless network with solar EH nodes distributed randomly
+                                           (e-mail: hangdavidli@163.com).
+                                              S. Cui is with the Shenzhen Research Institute of Big Data and School        over a geographical area, the characteristics of the harvested
+                                           of Science and Engineering, the Chinese University of Hong Kong, Shen-          energy at each node depend on the node location, and change
+                                           zhen, China. He is also affiliated with Department of Electrical and Com-       over time in a non-stationary fashion [17]. In such cases, the
+                                           puter Engineering, University of California, Davis, CA, 95616. (Email:
+                                           sgcui@ucdavis.edu).                                                             priori knowledge about dynamics of energy sources is very
+                                              Corresponding author: S. Cui.                                                difficult to obtain.
+                                                                                                                                   2
+
+
+
+   Given the above issues, learning based model-free ap-            B. Our Contributions
+proaches become more attractive, where the requirements for
+                                                                       To tackle the aforementioned problems, we focus on an
+the priori knowledge are widely relaxed or even removed [18].
+                                                                    uplink wireless system with N EH user equipments (UEs) and
+In learning based methods, the learning agent may learn
+                                                                    one BS, where the BS may only use certain causal information
+certain statistical information about an unknown environment
+                                                                    on system dynamics. We first apply a long short-term memory
+system by interacting [11]. In related works, the point-to-point
+                                                                    (LSTM) deep Q-network (DQN) based approach to design
+communication with an EH transmitter was studied in [19]
+                                                                    the UE uplink access control. Then, by fixing the access
+and [20]. Specifically, a Q-learning based theoretic approach
+                                                                    control policy to be round-robin, we develop a deep LSTM
+was introduced in [19], where the transmitter makes a binary
+                                                                    neural network based battery prediction scheme to minimize
+decision, i.e., to transmit or not, in each time slot with the
+                                                                    the prediction loss. Furthermore, we jointly consider the access
+objective of maximizing the total transmitted data. In [20],
+                                                                    control and battery prediction problem using a proposed two-
+the authors studied a transmit power allocation policy to
+                                                                    layer LSTM based neural network with DQN enhancement.
+maximize the throughput using reinforcement learning (RL)
+                                                                    The main contributions are summarized as follows:
+with linear function approximation. The RL algorithm state-
+action-reward-state-action (SARSA) was combined with non-             • We consider an uplink transmission scenario with multi-
+linear function approximation in [20] to enable the use of              ple EH UEs and limited access channels, where neither
+incoming energy and channel values, which were taken from               non-casual knowledge nor statistical knowledge of the
+a continuous range; thus the authors were able to improve the           system dynamics (including both the channel and energy
+performance in an EH point-to-point scenario. Unfortunately,            arrival states) is assumed.
+the theoretical performance cannot be guaranteed and the              • On the condition that only user battery and channel
+
+learning trends are unstable with non-linear function approxi-          states of the current time slot are known at the BS, we
+mation, as shown in [21].                                               propose an LSTM DQN based algorithm as the UE uplink
+   Given the open nature of wireless systems, there is a crucial        access control scheme with the objective of maximiz-
+need to study the multiuser systems. However, most of the               ing the long-term expected total discounted transmission
+existing works have not provided any stable and efficient learn-        data. Other than the traditional access control problems
+ing based approaches for multiuser access control, especially           that usually consider maximizing the instantaneous sum
+when the state space and action space of the considered system          rate [14], our goal is to achieve a more stable and
+are large. Fortunately, the recently proposed deep Q Network            balanced transmission for a long time horizon.
+(DQN) technique [22] successfully adapted the deep neural             • By fixing the access control policy to be round-robin and
+
+network as a function approximator in Q-learning algorithms             assuming that the scheduled users embed the information
+dealing with large state spaces [23]. With DQN, there are               of their true battery states in the transmission data, we
+two major changes to scale Q-learning: the network is trained           propose a deep LSTM neural network based battery pre-
+with mini-batch samples from a replay buffer to minimize the            diction scheme to minimize the prediction loss (defined
+correlations among samples; a target Q network is given to              over the differences between the predicted battery states
+iteratively update the neural network weights [24].                     and the true battery states within the selected UE set).
+   Wireless access control strategies for EH nodes are usually        • We develop a joint access control and battery prediction
+
+proposed to make the full use of energy and maintain a                  solution by designing a two-layer LSTM DQN network.
+perpetual lifetime. However, the uncertainty of ambient energy          The first LSTM based neural network layer is designed
+availability poses new challenge to sustainable perpetual op-           to generate the predicted battery levels, and the second
+erations [25]. Thus, battery level prediction in such EH based          layer uses such predicted values along with the channel
+systems is also worth investigating since a high battery pre-           information to generate the access control policy. The
+diction accuracy could potentially benefit the communication            two-layer LSTM based network is trained jointly with
+performance. For example, a novel solar energy prediction               the combined objective of simultaneously maximizing the
+algorithm with Q-learning based on the weather-conditioned              total long-term discounted sum rate and minimizing the
+moving average (WCMA) algorithm was proposed in [26].                   discounted prediction loss of partial users.
+Unfortunately, this algorithm is restricted to one type of            • The proposed algorithms are designed with many practi-
+
+energy sources and suffers from high computation complexity.            cal considerations without strong assumptions. In partic-
+In [27], an online energy prediction model for multi-source             ular, the BS has no prior knowledge on the UEs’ energy
+EH wireless sensor networks was proposed, which leverages               arrival distributions. We assume that only the scheduled
+the past observations to forecast the future energy availability.       users embed the information of their true battery states in
+Nevertheless, this energy prediction model requires that the            the transmission data, which greatly reduces the system
+EH dynamics should be known in advance. On the other hand,              signaling overheads.
+instead of studying the access control and battery prediction         • Extensive simulations under different scenarios show that
+
+problems separately in EH based IoT applications, it has great          the proposed three algorithms can achieve much better
+significance to design a joint scheme that feeds the energy             effectiveness and network performance than the various
+prediction results to the access control design, which could            baseline approaches.
+lead to better overall system performances. This is the focus         The rest of this paper is organized as follows. In Section II,
+of this paper.                                                      we introduce the system model with some basic assumptions,
+      EN
+                                 UEN                                                                                                   3
+                         0
+      C       BN
+
+
+       E1                                                            from the surrounding environment via some renewable energy
+                                  UE1                                sources (i.e., wind power, solar power or hydropower). Many
+       C            B1   0                  K channels
+                                                                     energy arrival processes based on such sources are shown to
+                                               KdN
+                                                                     be Markov processes [26] [27] [28], but this is not strictly
+                                                                     required in our paper. All the battery states are quantized
+       E2
+                                                                     for analysis convenience [14]. We assume that the battery
+                                  UE2
+       C       B2            0                                       capacity is C, same for all the UEs. We use Eit ∈ R and
+                                                                     Bit ∈ {0, · · · , C} to denote the amount of harvested energy
+                                                                     and the state of battery for UE i at the beginning of TS
+                                                         BS
+                                 …                                   t, respectively. Let Bt = {B1t , · · · , BN t } denotes the set
+                                                                     of all the UEs’ current battery states. We assume that the
+       EN                                                            transmission power for each selected UE is fixed to be P [14]
+                                  UEN                                [19]. After Eit is harvested at TS t, it is stored in the battery
+       C       BN            0                                       and is available for transmission in TS t + 1. The rechargeable
+Fig. 1: System model: N EH users with finite-size batteries and K    battery is assumed to be ideal, which means that no energy
+orthogonal access channels.                                          is lost with energy storing or retrieving and the transmission
+                                                                     of data is the only source of UE energy consumption. Once
+                                                                     the battery is full, the additional harvested energy will be
+and also the preliminaries on deep Q-learning and LSTM               abandoned. We assume that the power required to activate the
+networks. In Section III, we present the problem formulation         UE EH circuit is negligible compared with the power used for
+for access control, as well as the LSTM DQN based learning           signal transmission [5] [29] [30], since the processing power
+algorithm. Section IV studies the battery prediction problem.        for EH circuit activation is usually very small compared with
+Furthermore, in Section V, we introduce the joint design             the transmit power in practice. For example, as shown in [31],
+problem and its solution. We provide simulation results in           the power consumption for transmission is about 23 times the
+Section VI, and finally conclusions in Section VII.                  power consumption for activating the EH circuit.
+    Notations: s and St denote state and the state at time slot t,      We use a binary indicator Iit ∈ {0, 1} to describe the access
+respectively; a and At denote action and the action at time          control policy: If UE i is scheduled to access the channel at
+slot t, respectively; Rt denotes the reward at time slot t;          TS t (i.e., i ∈ Kt ), Iit = 1; otherwise, Iit = 0. We use
+min{m, n} denotes the minimum operator; Eπ [·] denotes the           another indicator zit ∈ {0, 1} to denote the transmission status
+expected value given that the agent follows policy π; log(·)         such that: When P ≤ Bit , zit = 1, which means that the
+denotes the log2 (·) operator; |·| denotes the determinant or the    transmission could be done successfully; otherwise, zit = 0,
+cardinality of the set, depending on the context; k·k denotes the    which means that at TS t, UE i cannot transmit data to the
+l2 -norm; ∇ denotes the first-order derivative operator; RM ×N       BS and the current transmission is failed. Based on the above
+denotes the space of real M × N matrixes.                            notations, the battery evolution of UE i ∈ N over different
+                                                                     time slots could be described as:
+            II. S YSTEM M ODEL AND P RELIMINARIES
+                                                                                zit Iit P ≤ Bit ,                                   (1)
+A. System Model                                                                 Bi(t+1) = min{C, Bit + Eit − zit Iit P }.           (2)
+   We consider an uplink wireless system with N EH based
+UEs and one BS, as depicted in Fig. 1. The system operates in
+a time-slotted fashion with equal-length time slots (TSs), with      B. Preliminaries: Deep Q-Learning and LSTM
+a normalized slot length equal to one. The BS is able to pick           In this subsection, we briefly introduce the RL network
+K out of the N UEs to perform uplink access (K can also              that is used in this paper to solve the access control and
+be viewed as the number of available orthogonal channels).           battery prediction problems. The detailed physical meanings
+The set of all the UEs and the selected subset of UEs at TS t        of the notations in the RL network will be introduced later.
+are denoted by N and Kt , respectively, where |Kt | = K. We          RL is developed over the Markov decision process (MDP)
+denote the channel power gain between UE i and the BS at             formulation, which includes: a discrete state space S, an action
+TS t by Hit and let Ht = {H1t , · · · , HN t } be the set of all     space A, an immediate reward function r : S × A → R and a
+the channel gains at TS t. We assume that at the beginning of        transition probability set P where p(s0 , r|s, a) ∈ P satisfies the
+each TS, the instantaneous channel state information (channel        Markov property p(s0 , r|s, a) = Pr{St+1 = s0 , Rt = r|St =
+power gain) can be obtained at BS. Besides, the channel              s, At = a}, where St , At and Rt denote the state, action and
+states remain constant during each TS and may change across          reward at TS t, respectively.
+different TSs [11]. We assume that the UEs always have data             Note that our paper studies a multiuser uplink scenario.
+for uplink transmission in each TS. The location of the BS           When we use MDP to model such a system, the number of
+is fixed, while the UEs follow random walks across different         system states is large since the state contains the channel gain
+TSs and their locations remain unchanged during one TS.              and battery level for every UE, and the size of corresponding
+   We assume that all the UEs have no other power sources            action space is also large as it is proportional to the number
+and they only use the harvested energy, which is collected           of UEs.
+                                                                                                                                                                            4
+
+
+
+   Based on the MDP formulation, the general goal of an                                                                                               Output
+                                                                                                                                                        of
+RL agent is to find a good policy, which is a function                                                                                                  t
+mapping from state space to the action space, denoted by                          Cell state
+                                                                                    from                u                       
+                                                                                                                                                               Cell state
+                                                                                                                                                                   of
+                                                                                 previous TS
+π : S → A. In this paper, the RL agent is the BS, whose                                                                                                            t
+                                                                                                                                               tanh
+goal is to maximize/minimize the reward/loss in the long run                                                                    u
+
+by following the optimal policy. The total discounted reward                                                                                    u
+from TS t onwards can be written as:
+                                                                                               Forget
+                                                                                                gate    V   Input
+                                                                                                             gate   V   Cell
+                                                                                                                        gate
+                                                                                                                               tanh
+
+
+                          ∞
+                                                                                                                                      Output
+                                                                                                                                       gate    V
+                     γ
+                         X
+                   Rt =       γ k−t Rk+1 ,                (3)                       Hidden
+                                                                                  state from                                                                    Hidden
+                                                                                   previous                                                                     state of
+                               k=t                                                    TS
+                                                                                                                                                                   t
+
+where γ ∈ (0, 1) is the discount factor.                                                         Input of
+                                                                                                   TS t
+  For a typical RL network, the state value function and action
+value function are instrumental in solving the MDP, which are
+                                                                                                              Fig. 2: LSTM unit.
+defined as
+                                 "∞                     #
+                γ
+                                  X
+ Vπ (s) = Eπ [Rt |St = s] = Eπ        γ k−t Rk+1 |St = s , (4)            blocks (LSTM units), each of which passes a message to its
+                                     k=t
+                                                                          successor as shown in Fig. 2. Such an LSTM unit has four
+                                                                          gates to control the flow of information. With the input from
+       Qπ (s, a) =Eπ [Rtγ |St = s, At = a]                                the current step t and the hidden state of the previous step
+                      "∞
+                       X
+                                                      #                   t − 1, the unit firstly decides what information to throw away
+                 =Eπ        γ k−t Rk+1 |St = s, At = a ,          (5)     through multiplying the forget gate output by the cell state
+                         k=t                                              from t − 1. The cell state runs straight down all the units
+where Eπ [·] denotes the expected value given that the agent              in the LSTM network. The next procedure is to decide what
+follows policy π [32].                                                    new information is going to be stored in the cell state using
+   The optimal policy π ∗ is the policy that can maximize                 the input gate and cell gate. Finally, the hidden state is updated
+(4) at any state, and we can observe from (4) and (5) that                with the new cell state and the output of the output gate.
+Vπ∗ (s) = maxa0 ∈A Qπ∗ (s, a0 ). The corresponding action-
+value function for the optimal policy π ∗ is denoted by                   C. Performance Metric
+Qπ∗ (s, a). A fundamental property of the value functions is
+                                                                            In this paper, we adopt two main metrics to measure the
+that the functions can be evaluated in a recursive manner by
+                                                                          overall performance of the network. The first is the sum rate
+using the Bellman equations. The general form of the Bellman
+                                                                          of all the uplink transmissions to the BS. At time slot t, the
+optimality equation for the action value function is given as
+                h                                                   i     network uplink sum rate at the BS is given by
+Qπ∗ (s, a) = E Rt+1 + γ max      Q π ∗ (St+1 , a)|St = s, At = a
+                                                                                                            
+                                                                                                                  P Hit
+                                                                                                                        
+                              a0
+                                                                                               X
+                                                                                         Rt =      zit F log 1 +         ,           (7)
+                                                                                                                   σ2
+             X                 h                                   i
+           =      p(s , r|s, a) r(s, a, s0 ) + γ max
+                     0
+                                                   0
+                                                     Q π ∗ (s0 0
+                                                              , a )   ,                                     i∈Kt
+                                                   a
+               s0
+                                                                  (6)     where F is the spectrum bandwidth and σ 2 is the noise
+                                                                          power [33].
+where r(s, a, s0 ) = E [Rt+1 |St = s, At = a, St+1 = s0 ] is the             The second metric is the prediction loss, which is the
+expected value of the next reward given the current state s and           dissimilarity between the predicted battery states and the true
+action a, together with the next state s0 [32].                           battery states. It is worth mentioning that in our battery
+   In a system with large state and action spaces, it is often            prediction design, the BS does not know the full information of
+impractical to maintain all the Q-values, i.e., all the function          Bt (i.e., the battery states at each TS) for decision making. In
+values in (5) for all possible state-action pairs. Generally,             order to avoid large signaling overheads for reporting battery
+nonlinear function approximation for learning Qπ (s, a) (Q-               states to the BS at each TS, only the selected UEs send their
+learning) is a popular approach [20]. However, it usually                 true battery states along with transmitted data to the BS. Thus,
+cannot provide theoretical guarantees, producing unstable tra-            the instantaneous prediction loss only involves the selected
+jectories in many practical applications. Fortunately, the re-            UE set. However, as the RL algorithm explores all the UEs,
+cently proposed DQN [22] successfully adapts the deep neural              all the UEs will be taken into account in the long run. The
+network as a function approximator in Q-learning over large               instantaneous prediction loss Ploss (t) at time slot t is given
+state spaces. In our work, we adopt the DQN to approximate                by
+the action value function for all state action pairs.                                                  sX
+   In particular, we build the DQN based on Long Short-                                    Ploss (t) =
+                                                                                                                           2
+                                                                                                               |Bit − bit | ,          (8)
+Term Memory (LSTM), which is a special recurrent neural                                                                 i∈Kt
+network that can connect and recognize long-range correlated
+patterns over the input and output states. Specifically, an               where bit and Bit are the predicted battery state and true
+LSTM network is considered as multiple copies of the memory               battery state of UE i at time slot t, respectively.
+                                                                                                                                             5
+
+
+
+                 III. ACCESS C ONTROL WITH RL                                                               Q(St , a)
+   In this section, we consider the access control problem
+described in Fig. 1. It is assumed that the BS and UEs are
+                                                                                             Fully connected network layer
+cooperative such that the BS may obtain the knowledge of                                                  wf
+current channel gains and UEs’ current battery states [11].
+The system operates as follows. When the system enters a                                                           Qminibatch (St , a)
+new time slot, the BS uses the current UE battery states and
+channel information to compute its scheduling policy for the                                      LSTM network layer
+current TS with a RL network, and then broadcasts the policy
+                                                                                     LSTM         LSTM                               LSTM
+to all the UEs. Afterwards, the selected UEs transmit their                           unit         unit               …               unit
+data to the BS with transmission power P , while those who                            w1           w2                                  wt
+are not selected remain idle. All the UEs execute the energy
+conversion process and store the energy into the battery for
+                                                                                                φA (θ a )                             St
+the future use. The above process repeats in the next TS.
+                                                                                                θ a = {w1 , w2 , . . . , wn , wf }
+
+A. Problem Formulation                                                         Fig. 3: LSTM based access control network φA (θa ).
+   The BS needs to find a good access control policy with
+the objective of maximizing the long-term expected uplink
+sum rate. In TS t, the system state St contains two parts: the          action space and a ∈ A. Then, we use a fully connected
+current channel state information Ht = {H1t , · · · , HN t } and        network layer to adjust the size of the Q-value vector to make
+the current UE battery state Bt = {B1t , · · · , BN t }. That is,       it fit the action space, i.e., Q(s, a) ∈ R1×L . We use φA (θa )
+we have St = {Ht , Bt }. The action space A contains all the            to represent our neural network in Fig. 3 with the input as the
+possible UE selection choices, i.e., Kt ∈ A, with |Kt | = K,            system state s and the output as Q(s, a). Here, θa denotes
+P  N                                                                    the set of network weights which contains: the LSTM layer
+   i=1 Iit = K. Here, the reward signal Rt is the received sum
+rate at the BS, which is regarded as the reward at state St by          parameters {w1 , · · · , wn } and the fully connected network
+taking action At . The description of Rt is shown in (7) and            layer parameters wf , where n is the number of LSTM units.
+the total discounted sum rate (reward) can be calculated as                In the learning time slot t, Q(St , a) is estimated by φA (θa ).
+          ∞                                                             We recall that given St , with Q(St , a) at hand the BS selects
+  Rtγ =                                                                 At that achieves the maximum Q(St , At ), and the optimal
+          X
+                γ k−t Rk+1
+          k=t                                                           policy is the greedy policy if Q(St , a) can be perfectly
+          X∞               X                     
+                                                     P Hi(k+1)
+                                                                       estimated. However, the greedy policy is not optimal before
+                    k−t
+      =         γ                  zi(k+1) F log 1 +            . (9)   the estimate of Q(s, a) is accurate enough. In order to improve
+                                                        σ2
+          k=t             i∈Kk+1                                        such estimates, the BS should balance the exploration of
+   Our learning goal is to maximize the expected cumulative             new actions and the exploitation of the known actions. In
+discounted reward by following the access policy π from a               exploitation, the BS follows the greedy policy; in exploration
+starting state, which is given by                                       the BS takes actions randomly with the aim of discovering
+                                                                        better policies. The balance could be realized by the -greedy
+                             J1 (π) = E(Rtγ | π).                (10)   action selection method [34] (as given later in Algorithm 1) at
+                                                                        each time slot, which either takes actions randomly to explore
+As such, the access control optimization problem can be                 with probability  or follows the greedy policy to exploit with
+formulated as                                                           probability 1 − , where 0 <  < 1.
+                             max J1 (π)                         (11a)      After executing the selected action At , the BS receives the
+                               π
+                                                                        reward Rt and the system changes to the new state. We utilize
+                               s.t. (1) and (2)                 (11b)   experience replay to store the BS’s experiences at each TS,
+                                      N
+                                      X                                 which is denoted by tuple et = (St , At , Rt , St+1 ) in a data-
+                                            Iit = K.            (11c)   set D = {e1 , ..., et }. The replay memory size is set to be
+                                      i=1
+                                                                        L, which means their we could store L experience tuples.
+                                                                        Here, et is generated by the control policy π(a|s). In each
+B. LSTM-DQN based Access Control Network                                TS, instead of updating θa based on transitions from the
+   In this subsection, we present the proposed learning frame-          current state, we randomly sample a tuple (s̃, ã, r̃, ŝ) from
+work and algorithm of uplink access control to solve prob-              D. Updating network parameters in this way to avoid issues
+lem (11). In Fig. 3, we illustrate the architecture of our LSTM-        caused by strong correlations among transitions of the same
+DQN network for access control. The centralized controller              episode [22]. We parameterize an approximate value function
+at the BS receives the state information s at the beginning             Q(s, a; θa ) using the proposed learning network in Fig. 3
+of each TS. With the input s, the entire layer of the LSTM              with network parameters (weights) of θa . With the sampled
+network outputs the approximated Q-value in mini-batch                  transitions, yt = r̃ + γ maxâ Q(ŝ, â; θa− ) is the target Q-value
+Qminibatch (s, a) ∈ Rbatchsize×L , where L is the size of the           with network weights θa− obtained from previous iteration.
+                                                                                                                                                6
+
+
+
+Accordingly, we have the following loss function to minimize:          bit , i ∈ N . The BS then schedules the UE transmission based
+                                                  2                    on round-robin scheduling and broadcasts the schedule to
+                   Lt (θa ) = (yt − Q(s̃, ã; θa )) .           (12)
+                                                                       all the UEs. After receiving the schedule, the selected UEs
+Differentiating the loss function with respect to the weights,         transmit data to the BS, along with their current ground-truth
+we arrive the following gradient:                                      battery states Bit , i ∈ Kt [14]. We use the difference between
+                                                                       the predicted battery states and the true battery states within
+  ∇θa Lt (θa ) =                                                       the selected UE set as the performance metric for the designed
+                                             
+                          −                                            predictor, as shown in (8).
+    r̃ + γ max Q(ŝ, â; θa ) − Q(s̃, ã; θa ) ∇θa Q(s̃, ã; θa ),
+              â                                                           A memory component with a history window of W is
+                                                                (13)   equipped at the BS to store limited history information. At TS
+                                                                       t, the state space contains three parts: the access scheduling
+where ∇θa f (·) denotes the gradient vector of f with respect to
+                                                                       history information Xt = {Iij } ∈ RN ×W , where i ∈ N
+θa . By adopting the routine of stochastic gradient descent [22],
+                                                                       and j ∈ [t − W + 1, t]; the history of predicted UE battery
+the overall access control algorithm is summarized in Algo-
+                                                                       information Mt = {bij } ∈ RN ×W , where i ∈ N and
+rithm 1.
+                                                                       j ∈ [t − W + 1, t]; and the history of selected UE true
+Algorithm 1 LSTM-DQN based Access Control Algorithm                    battery information Gt = {Bij } ∈ RK×W , where i ∈ Kj
+ 1: Initialize the experience memory D,
+                                                                       and j ∈ [t − W + 1, t].
+ 2: Initialize the parameters of action generator network φA
+                                                                           We use St = {Xt , Mt , Gt } to denote the system state, and
+      with random weights θa ,                                         bt = [b1t , · · · , bN t ] to denote the battery prediction result,
+ 3: Initialize the total number of episodes Ep ,
+                                                                       which is also called the prediction value v̂(St ) = bt . We
+ 4: Initialize the environment and get initial observation S1 ,
+                                                                       denote the predicted battery states of selected UEs as vector
+ 5: for t = 1, · · · , ∞ do
+                                                                       v̂s (St ) with elements {bit }i∈Kt and the received true battery
+ 6:    if random() ≤  then                                            states of selected UEs as vector Rt with elements {Bit }i∈Kt .
+ 7:       Select a random action At ∈ A;                               Thus, the prediction loss in (8) is equivalent to
+                                                                                                       p
+ 8:     else                                                                              Ploss (t) = ||Rt − v̂s (St )||2 .          (14)
+ 9:        Compute Q(St , a) for all actions a ∈ A using φA ,
+10:        Select At = arg maxQ(St , a).                               The long-term prediction performance, i.e., the total dis-
+                            a∈A                                        counted prediction loss, is given by
+11:     end if                                                                                ∞
+12:     Execute At , observe reward Rt and new state St+1 ,                       γ
+                                                                                              X             p
+                                                                                Ploss (t) =         γ k−t       ||Rk+1 − v̂s (Sk+1 )||2 .    (15)
+13:     Store transition (St , At , Rt , St+1 ) in D,                                         k=t
+14:     Sample random mini-batch of transitions (s̃, ã, r̃, ŝ)
+                                                                          The goal of the learning algorithm is to obtain the optimal
+        from D,
+                                                                       prediction policy π to minimize the cumulative discounted
+15:     Set yt = r̃ if t + 1 is the terminal step of the episode
+                                                                       loss, which is given by
+        (t + 1 = Ep ); otherwise, yt = r̃ + γ maxâ Q(ŝ, â; θa− ),
+                                                                                                         γ
+                                                                                            J2 (π) = E(Ploss (t) | π).                       (16)
+16:   Perform stochastic gradient descent step on the loss
+      function Lt (θa ) = (yt − Q(s̃, ã; θa ))2 to update net-        The battery prediction problem can be formulated as
+      work parameters θa according to (13).                                                     min J2 (π)                                  (17a)
+                                                                                                    π
+17: end for
+                                                                                                    s.t. (1) and (2).                       (17b)
+
+
+             IV. BATTERY P REDICTION WITH RL                           B. Deep LSTM based Battery Prediction Network
+
+  In wireless EH network, it is important to keep energy-                 In Fig. 4, we illustrate the architecture of our LSTM
+neutral, i.e., energy expenditure equals the harvested amount          based prediction network, which is denoted as the prediction
+and operation permanently. An effective energy-neutral policy          generator. At the beginning of TS t, the BS first observes St
+may benefit from an accurate prediction for the future har-            and imports it into the LSTM network layer, and the LSTM
+vested energy. In this section, we consider reusing a similar          network outputs the predicted battery states in multi mini-
+LSTM method to the one used in the previous section for UE             batch bminibatch ∈ Rbatchsize×N . Then we use a fully connected
+battery state prediction. In our design, we do not need to know        network layer to adjust the size of the LSTM output vector as
+the UE energy model, as the method is purely data driven.              bt ∈ R1×N . The BS then announces the access policy based
+                                                                       on round-robin. After UEs’ transmissions, the BS receives the
+                                                                       true battery states Rt . We use φB (θb ) to denote the prediction
+A. Problem Formulation                                                 generator with the input St = {Xt , Mt , Gt } and the output
+  For the EH system in Fig. 1, we assume that the access               v̂(St ) = [b1t , · · · , bN t ]. Here, θb is the set of network weights,
+control policy is fixed to be the widely used round-robin              which contains the LSTM layer parameters {w1 , . . . , wn }
+scheduling policy [14]. At the beginning of each TS t, the             and the fully connected layer parameters wf , where n is the
+LSTM based predictor can output the predicted battery states           number of LSTM units.
+                                                                                                                                                  7
+
+
+
+                      v̂(St ) = bt = [b1t , b2t , · · · , bN t ]               Algorithm 2 Deep LSTM based Battery Prediction Algorithm
+                                                                                1: Initialize the experience memory D,
+                                                                                2: Initialize the parameters of prediction generator network
+                      Fully connected network layer                                  φB with random weights θb ,
+                                   wf                                           3: Initialize the environment and get initial state S1 ,
+                                                                                4: Initialize the total number of episodes Ep ,
+                                               bminibatch
+                                                                                5: for t = 1, · · · , Ep do
+                                                                                6:   Get prediction output v̂(St ) = bt given by current
+                             LSTM network layer                                      φB (θb (t)),
+              LSTM           LSTM                               LSTM            7:   Take bt as the input of BS access control center,
+               unit           unit               …               unit
+                                                                                8:   BS schedules the UEs according to the round-robin
+               w1             w2                                  wt
+                                                                                     policy,
+                                                                                9:   BS broadcasts the access policy to all the UEs, the se-
+                           φB (θ b )                               St                lected UEs whose current battery states satisfy P ≤ Bit
+                           θ b = {w1 , w2 , . . . , wn , wf }                        could complete the transmissions and the others could
+                                                                                     not transmit,
+     Fig. 4: LSTM based battery prediction network φB (θb ).                   10:   The BS observes Rt and the new state St+1 ,
+                                                                               11:   Store transition (St , v̂(St ), Rt , St+1 ) in D,
+                                                                               12:   Sample         random       mini-batch       of    transitions
+   A good policy in this case is the one minimizing the
+                                                                                     (Sj , v̂(Sj ), Rj , Sj+1 ) from D,
+cumulative discounted prediction loss based on the observed
+                                                                               13:   Calculate the TD error
+states. We utilize experience replay D (defined in previous
+                                                                                     δj = Rj+1 + γ v̂s (Sj+1 , θb (j)) − v̂s (Sj , θb (j)),
+Section) to store the BS experiences (St , v̂(St ), Rt , St+1 ). In
+                                                                               14:   Perform stochastic gradient descent to update network
+each TS, we randomly sample a tuple (Sj , v̂(Sj ), Rj , Sj+1 )
+                                                                                     parameters θb based on
+from D to update the network parameters θb . Stochastic
+                                                                                     θb (j + 1) = θb (j) + αδj ∇θb (j) v̂(Sj , θb (j)).
+gradient descent is used to minimize the prediction loss by
+                                                                               15: end for
+adjusting the network weight parameter θb after each sample in
+the direction that would reduce the loss the most. The weights
+are updated as
+                                                                               follows. At the beginning of each TS t, the first LSTM based
+ θb (j + 1)                                                                    network layer, which is used for battery prediction, outputs
+             1                                   2
+                                                                               all the UEs’ predicted battery states based on the history
+  = θb (j) − α∇θb (j) [Vj − v̂ (Sj , θb (j))]                                  information. The predicted battery states are then input to
+             2
+  = θb (j) + α [Vj − v̂ (Sj , θb (j))] ∇θb (j) v̂ (Sj , θb (j)), (18)          the second layer, which is designed to generate the access
+                                                                               control policy. Next, with the output of the second layer, i.e.,
+where α is a positive step size, v̂ (Sj , θb (j)) is the parame-               the access control policy, the BS broadcasts the schedule to
+terized prediction values with the network parameters θb (j),                  all the UEs. Afterwards, the selected UEs execute the policy
+and ∇θb (j) f (·) denotes the gradient vector of f with respect                and transmit their data to the BS, along with their current true
+to θb (j), and Vj is the target output of the jth training                     battery states Bit , i ∈ Kt , which will be stored into the history
+step. We adopt the temporal-difference (TD) policy evaluation                  information for future prediction usage; those UEs who are not
+algorithm [32], i.e., T D(0), where the TD error is described                  selected remain idle. The BS finally receives rewards, i.e., the
+as                                                                             mixture of the sum rate and the prediction loss. All the UEs
+                                                                               complete the energy conversion and store the energy to the
+     δj = Rj+1 + γ v̂s (Sj+1 , θb (j)) − v̂s (Sj , θb (j)).             (19)   battery for future use. The above process repeats in the next
+The updating in (18) can be executed as θb (j + 1) =                           TS.
+θb (j) + αδj ∇θb (j) v̂(Sj , θb (j)). The battery prediction algo-
+rithm based on the deep LSTM network is summarized in                          A. Problem Formulation
+Algorithm 2.
+                                                                                  The BS operates as the centralized controller that predicts
+                                                                               the UE battery states and schedules the subset of users K ∈ N
+V. J OINTLY ACCESS C ONTROL AND BATTERY P REDICTION                            to access the uplink channels at each TS. At TS t, the whole
+                    BASED ON RL                                                system state is denoted as St . We deploy a memory component
+   By jointly considering the access control and battery predic-               with a window of W at the BS to store the history data, which
+tion, we could relax the requirements of the knowledge on the                  contains: the access scheduling history information, i.e., access
+UE battery states of the current TS for access control, which                  indicators, Xt = {Iij } ∈ RN ×W , where i ∈ N and j ∈
+means that only current channel gains are needed at the BS at                  [t − W + 1, t]; the history of predicted UE battery information
+each TS.                                                                       Mt = {bij } ∈ RN ×W , where i ∈ N and j ∈ [t − W +
+   In particular, we propose a two-layer LSTM based DQN                        1, t]; and the history of the true battery information within the
+control network, which is applied at the BS and operates as                    selected UE sets Gt = {Bij } ∈ RK×W , where i ∈ Kj and
+                                                                                                                                                                                             8
+
+
+
+j ∈ [t − W + 1, t]. The channel gain at TS t is Ht . Thus, we                                                                            UEs
+have St = {Xt , Mt , Gt , Ht }. Given St and the scheduling
+                                                                                                                                Broadcast access control
+policy π, the action At = π(St ) is derived with the DQN                                                                             policy to UEs
+control network given in Fig. 5.                                                                              Processing                                           Processing
+                                                                                                                 unit                                                 unit
+   Since the performance of the joint solution relies on both
+the access control policy and battery prediction results, the                                                       Q(St−1 , a)                                         Q(St , a)
+
+immediate reward contains the received sum rate Rt in (7) and                                             Fully connected                                     Fully connected
+                                                                                                                layer                                               layer
+the battery prediction loss Ploss (t) in (8), which is regarded                                                  wf2                                                  wf2
+as the penalty to the sum rate. The immediate reward received
+                                                                                  φA (θ a ) Qminibatch (St−1 , a)                                 Qminibatch (St , a)
+at TS t of state St by taking action At in the joint solution is
+                                                                                                       Second LSTM layer                                   Second LSTM layer
+set as                                                                                                   {w12 , · · · , wn2 }                                {w12 , · · · , wn2 }
+  Rt = Rt − βPloss (t)                                                              …                                                                                                    …
+                              
+                         P Hit
+                                    sX
+                                                   2
+       X
+     =     zit F log 1 +         −β    |Bit − bit | ,                                            Fully connected                                   Fully connected
+                          σ2                                                                           layer
+                                                                                                        wf1
+                                                                                                                                                         layer
+                                                                                                                                                             wf1
+        i∈Kt                                           i∈Kt
+                                                                        (20)      φB (θ b ) bminibatch                          Ht−1            bminibatch                          Ht
+
+where β denotes the penalty factor for balancing two different                                   First LSTM layer                                  First LSTM layer
+                                                                                                {w11 , · · · , wn1 }                              {w11 , · · · , wn1 }
+physical quantities. The long-term system performance, i.e.,
+total discounted reward, from TS t onwards, is given by                                          1
+                                                                                                St−1                                                  St1
+           ∞                                                                                                 1
+                                                                                                    St−1 = {St−1 , Ht−1 }                                    St = {St1 , Ht }
+   Rtγ =
+           X
+                 γ k−t Rk+1
+           k=t                                                                                                                      Time line
+                      
+           ∞                                                                          Fig. 5: Two-Layer LSTM-DQN based control network.
+                                                           P Hi(k+1)
+           X               X                                          
+       =         γ k−t          zi(k+1) F log 1 +
+                                                              σ2
+           k=t         i∈Kk+1
+                                                       
+                 s X                                                           network outputs the predicted battery states in multi mini-
+                                                   2
+           −β               |Bi(k+1) − bi(k+1) |  .                    (21)   batch bminibatch ∈ Rbatchsize×N . Then a fully connected net-
+                   i∈Kk+1                                                      work follows to adjust the size of the LSTM output vector
+                                                                               to be the expected bt ∈ R1×N . We use φB (θb ) to denote
+   The objective of our joint learning algorithm is to obtain
+                                                                               the prediction generator with the input St1 and the output
+the optimal scheduling policy π to maximize the cumulative
+                                                                               bt = {b1t , · · · , bN t }. Here, the set of network weights θb
+discounted reward is given by
+                                                                               contains the LSTM network parameters {w11 , . . . , wn1 } and
+                           J3 (π) = E(Rtγ | π).                         (22)   the fully connected network parameters wf1 , where n is the
+                                                                               number of LSTM units.
+The joint problem can then be formulated as                                       The second layer is the action generator for producing the
+                           max J3 (π)                                  (23a)   access control policy, which contains an LSTM layer and a
+                            π                                                  fully connected layer. At TS t, the input of the action generator
+                             s.t. (1) and (2)                          (23b)   contains: the output values of φB , i.e., bt = φB (St1 ); and the
+                                  N
+                                  X                                            current channel states Ht . We denote the input of the action
+                                        Iit = K.                       (23c)   generator as St2 = {bt , Ht }. With St2 , the LSTM layer outputs
+                                  i=1                                          the approximated Q-value in mini-batch Qminibatch (St2 , a) ∈
+                                                                               Rbatchsize×L , where L is the size of the action space with
+B. Two-Layer LSTM-DQN based Joint Network                                      a ∈ A. Then, the fully connected network layer adjusts the
+   In this subsection, we present the proposed learning RL                     size of the Q-value vector to Q(St2 , a) ∈ R1×L . Finally, the
+network and the algorithm to solve problem in (23), where                      action generator outputs the approximated Q-value Q(St2 , a).
+Fig. 5 shows the architecture of the proposed new hybrid                       We represent the action generator as φA (θa ) with the input
+control network combining the LSTM neural network and                          St2 and the output Q(St2 , a) ∈ R1×L . Here, θa is the set
+deep Q-learning enhancement.                                                   of network weights containing the LSTM layer parameters
+   The network in Fig. 5 can be divided into two layers.                       {w12 , · · · , wn2 } and the fully connected layer parameters wf2 .
+The first is the LSTM layer based network to perform the                          Therefore, by combining the prediction generator and ac-
+battery prediction, which is called the prediction generator.                  tion generator, the proposed two-layer LSTM-DQN based
+In a practical scenario with unknown energy sources, the                       joint network can be represented as φA (φB (Xt , Mt , Gt ), Ht )
+BS has no information about the UE EH processes and                            with the entire input as St = {Xt , Mt , Gt , Ht } and
+battery states. At the beginning of TS t, the input of the                     the output approximation of Q-value as Q(St , a) =
+prediction generator is the history knowledge within certain                   Q ({φB (Xt , Mt , Gt ), Ht }, a).
+time window, which contains: Xt , Mt and Gt . We denote                           In the proposed RL network, we learn the parameters θb of
+the input as St1 = {Xt , Mt , Gt }. With St1 , the first LSTM                  the prediction generator and θa of the action generator jointly.
+                                                                                                                                       9
+
+
+
+The parameters of the two-layer joint network is denoted by           Algorithm 3 Algorithm for Joint Problem (23)
+θ = {θa , θb }. At the beginning of TS t, the BS receives              1: Initialize the experience memory D,
+St . The prediction generator φB firstly outputs bt , and the          2: Initialize the parameters of prediction generator network
+BS then stores bt by updating its history memory. With the                  φB with random weights θb ,
+predicted battery states and channel gains, the action generator       3: Initialize the parameters of action generator network φA
+then outputs the Q-value Q(St , a). As explained in Section                 with random weights θa ,
+III, the balance between the exploration of new actions and            4: Initialize the total number of episodes Ep ,
+the exploitation of the known actions is realized by the -            5: for eposode = 1, · · · , Ep do
+greedy action selection method [34]. With -greedy, the BS             6:   Initialize the environment and get initial observation
+either takes actions randomly with probability  or follows the               state S1 = {St1 , H1 }, St1 = {X1 , M1 , G1 },
+greedy policy (chosing the action At by maxAt ∈A Q(St , At ))          7:     for t = 1, · · · , T do
+with probability 1 − , where 0 <  < 1.                               8:        Get the predicted battery states bt = φB (St1 ),
+   After executing the selected action At , the BS receives the        9:        Get the input state St2 = {φB (St1 ), Ht } for φA ,
+immediate reward Rt . We keep tracking the BS’s previous              10:        if random() ≤  then
+experience in a replay memory data set D = {e1 , · · · , et },        11:           Select a random action At ∈ A;
+with et = (St , At , Rt , St+1 ). Instead of performing updates       12:        else
+to the Q-values using transitions from the current episode, we        13:           Compute Q(St , a) for all actions using φA ,
+sample a random transition (s̃, ã, r̃, ŝ) from D [22]. Following    14:           Select At = arg maxQ(St , a; θ).
+the Q-learning approach, we obtain the target Q-value yt = r̃+                                     a∈A
+                                                                      15:       end if
+γ maxâ Q(ŝ, â; θ − ), where Q(ŝ, â; θ − ) is the parameterized
+                                                                      16:       Execute At , observe reward Rt ,
+approximate value function with network parameters θ − =                                                     1
+                                                                      17:       Get new state St+1 = {St+1       , Ht+1 },
+{θa− , θb− } obtained from the previous iteration.
+                                                                      18:       Store transition (St , At , Rt , St+1 ) in D,
+   We can get the following loss function Lt (θ) to minimize:
+                                                                      19:       Sample random mini-batch of transitions (s̃, ã, r̃, ŝ)
+    Lt (θ) =(yt − Q(s̃, ã; θ))2                                                from D,
+                                                   2                20:       Set yt = r̃ if t + 1 is the terminal step of the episode
+                                   −
+           = r̃ + γ max Q(ŝ, â; θ ) − Q(s̃, ã; θ) .        (24)              (t+1 = Ep ); otherwise, yt = r̃+γ maxâ Q(ŝ, â; θa− ),
+                        â
+
+The updates on θ can be performed using the stochastic                21:     Perform the stochastic gradient descent step on the
+gradient of ∇θ Lt (θ). It is worth mentioning that, in this                   loss function Lt (θa ) = (yt − Q(s̃, ã; θa ))2 to update
+gradient, θ contains both two-layer network parameters, i.e.,                 the network parameters θ.
+θ = [θa , θb ], which means that the prediction generator and         22:   end for
+access control policy network are trained in a joint way [35]         23: end for
+[36]. The overall joint access control and battery prediction
+algorithm is summarized in Algorithm 3.
+                                                                      to have perfect non-causal knowledge on all the random
+                  VI. S IMULATION R ESULTS                            processes; 2) a myopic policy (MP), which is a widely used
+   In this section, we demonstrate the performance of the two         data-driven approach in the multi-armed bandit model [14];
+proposed RL based algorithms by simulations. All the results          3) the round-robin scheduling; and 4) random scheduling. It
+are performed in a simulated LTE uplink scenario with one             is worth mentioning that the presented rewards are averaged
+BS and 30 randomly walking UEs with the speed of 1m/s.                by taking the mean over a fixed moving reward subset with a
+The UEs’ energy arrival processes are modeled as Possion              window of 200 training steps to achieve smoother and more
+arrival processes with different arrival rates. The cell range is     general performance comparison.
+500m × 500m with pathloss = 128.1 + 37.6 log(d), where d is              Firstly, we investigate the performance of Algorithm 1 com-
+the transmission distance [37]. The system total bandwidth is         pared with other methods. As shown in Fig. 6, the proposed
+F = 5M Hz and the penalty factor β is 102 . All the battery           learning algorithm always achieves a higher average reward
+states are quantized into integer units with 5dBm per unit and        than round-robin and random scheduling. This is intuitive
+the transmit power is at 2 units.                                     since round-robin only considers the access fairness among all
+   The LSTM network consists of 128 units and the fully               the UEs, and random selection makes the decision even more
+connected layer uses a tanh activation function. The learning         blindly. With the increase of training steps, the proposed DQN
+rate α is fixed as 10−4 and the discount factor γ is set to be        scheme at first stays in an unstable exploration stage. Then,
+0.99. We train the deep RL network with a mini-batch size of          it gradually outperforms MP after 1.8 × 104 training steps.
+16 and a replay buffer size of 105 . All simulation results are       Finally, it converges and becomes stable. This is because that
+obtained based on the deep learning framework in TensorFlow           MP always focus on the current sum rate optimization based
+1.2.1.                                                                on the battery beliefs [14], while the DQN algorithm takes the
+   To compare the performance of our proposed algorithms,             long-term performance into consideration, resulting in a more
+we consider the following alternative approaches: 1) an offline       efficient resource utilization and higher sum rate. Furthermore,
+benchmark provides an upper bound where the BS is assumed             we observe that the performance gap between our proposed
+                                                                                                                                                                                                                                                                                                       10
+
+
+
+                               8                                                                                                                                         160                                                                                  0.02
+
+                              7.5                                                                                                                                                                                                                            0.018
+                                                                                                                                                                         140
+
+
+
+
+                                                                                                                              Battery prediction loss of all the users                                            Battery prediction loss of all the users
+                               7                                                                                                                                                                                                                             0.016
+                                                                                                                                                                         120
+
+
+
+
+   Average rewards (kbps)
+                              6.5                                                                                                                                                                                                                            0.014
+                                                                                                                                                                         100
+                               6                                                                                                                                                                                                                             0.012
+
+                              5.5                                                                                                                                         80                                                                                  0.01
+
+                               5                                                                                                                                                                                                                             0.008
+                                                                                                                                                                          60
+                              4.5                                                                                                                                                                                                                            0.006
+                                                                                             Offline
+                                                                                                                                                                          40
+                               4                                                             DQN
+                                                                                                                                                                                                                                                             0.004
+                                                                                             Myopic Policy
+                              3.5
+                                                                                             Round-Robin Scheduling                                                       20
+                                                                                                                                                                                                                                                             0.002
+                                                                                             Random Scheduling
+
+                               3                                                                                                                                           0                                                                                    0
+                                    0       0.5       1       1.5       2    2.5         3    3.5     4     4.5        5                                                       0            5000          10000                                                 1000          1500           2000
+                                                                        Training steps                                 4
+                                                                                                                  10                                                                 (a) Training steps                                                                (b) Training steps
+
+                                            Fig. 6: Average reward vs. training steps.                                                                                             Fig. 8: Battery prediction loss vs. training steps.
+
+                                                                                                                                                                          8
+                              14
+                                                                                                                                                                         7.5
+
+                              12                           C=10                                                                                                           7
+
+
+
+
+     Average rewards (kbps)                                                                                                   Average sum rate (kbps)
+                                                                                                                                                                         6.5
+                              10
+                                                                                                                                                                          6
+
+                               8                                                   C=5                                                                                   5.5
+
+                                                                                                                                                                          5
+                               6
+                                                                                                                                                                         4.5
+                                                                                             Offline                                                                                                                                                                    Offline
+                               4                                                                                                                                          4                                                                                             DQN
+                                                                                             DQN
+                                                                                             Myopic Policy                                                                                                                                                              Myopic Policy
+                                                                                             Round-Robin Scheduling
+                                                                                                                                                                         3.5                                                                                            Round-Robin Scheduling
+                                                                                                                                                                                                                                                                        Random Scheduling
+                               2                                                             Random Scheduling
+                                                                                                                                                                          3
+                                        2         4       6         8       10      12       14     16     18         20                                                       0            0.5            1                                                     1.5             2               2.5
+                                                          The number of available channels                                                                                                                 Training steps                                                                   10 5
+
+Fig. 7: Average reward vs. battery capacity and available channels.                                                                                                                  Fig. 9: Average sum rate vs. training steps.
+
+
+
+algorithm and the offline upper bound gets smaller as the                                                                  that the prediction loss is quite large at the beginning. With the
+training step increases. We also compare the average sum                                                                   increase of training steps, the loss becomes smaller and goes
+rates under different numbers of available channels and battery                                                            to a stable value after about 1000 training steps. We zoom in
+capacities. We can also see from Fig. 6 that after getting stable,                                                         over the loss values between 1000 and 2000 training steps in
+the average reward of the proposed DQN based algorithm                                                                     Fig. 8(b). The average UE battery prediction loss shown in
+achieves a value that is 11.93% higher than that with the                                                                  Fig. 8 is about 0.0013 units. It is obvious that the prediction
+MP approach, 19.47% higher than the round-robin approach,                                                                  loss is small enough and the proposed deep LSTM prediction
+and 26.05% higher than the random scheduling approach.                                                                     network provides good prediction performance.
+Meanwhile, the average reward of the proposed DQN based                                                                       At last, the performance of the proposed joint scheme in
+approach is 3.3% lower than the upper bound (i.e., the offline                                                             Algorithm 3 is investigated. The average sum rate and the
+scheduling). It can be seen in Fig. 7 that the proposed DQN                                                                corresponding battery prediction loss are shown in Fig. 9 -
+algorithm always beats the counterparts when the number                                                                    Fig. 11, respectively. It can be seen from Fig. 9 that the data-
+of available channels changes from 2 to 20 and the battery                                                                 drive approaches, i.e., MP and DQN, always perform better
+capacity changes from 5 to 10 units. Furthermore, the average                                                              than the round robin and random scheduling, which is intuitive
+sum rate increases with the number of available channels. By                                                               and obvious since the last two have no consideration over sum
+increasing the battery capacity from 5 to 10 units, the battery                                                            rate optimization. The proposed DQN based algorithm stays
+overflow is reduced, which results in a higher average sum                                                                 in an exploration stage at the beginning, which is unstable
+rate.                                                                                                                      and resulting in a worse performance compared with the MP
+   For Algorithm 2, we perform simulations for the total                                                                   approach. With more training steps, as expected, the average
+battery prediction loss of all the UEs with the proposed DQN                                                               sum rate of the proposed DQN algorithm arises to be better
+algorithm, shown in Fig. 8. It can been seen from Fig. 8(a)                                                                than MP and remains stable after about 2.2 × 104 training
+                                                                                                                                                                                                                                                          11
+
+
+
+
+                                              14                                                                                                                             stable stage earlier than the average sum rate. This is because
+                                                                                                                                                                             that the output of battery prediction network is the main
+                                              12                          C=10                                                                                               input for the access control network; only after the battery
+
+
+
+
+   Average sum rate (kbps)
+                                                                                                                                                                             prediction is accurate enough, the BS could generate good
+                                              10                                                                                                                             scheduling policies that achieve high sum rates. It can been
+                                                                                                                                                                             seen from Fig. 11 (a) that the prediction loss is quite large at
+                                               8
+                                                                                                                                    C=5                                      the beginning, becomes smaller as the training step increases,
+                                                                                                                                                                             and gets stable after about 22000 training steps. We zoom into
+                                               6                                                                                                                             the loss values from the 30000th to 32000th training steps in
+                                                                                                                                                                             Fig. 11 (b). The average UE battery prediction loss shown in
+                                                                                                                                               Offline
+                                               4                                                                                               DQN                           Fig. 11 is about 0.0175 units. It is obvious that the prediction
+                                                                                                                                               Myopic Policy                 loss is small enough and the proposed deep LSTM prediction
+                                                                                                                                               Round-Robin Scheduling
+                                               2                                                                                               Random Scheduling             network provides good prediction values.
+                                                        2       4     6          8       10                                            12       14     16     18        20
+                                                                    The number of available channels
+                                                                                                                                                                                                        VII. C ONCLUSION
+Fig. 10: Average sum rate vs. battery capacity and available channels.
+                                                                                                                                                                                In this paper, we developed three RL based methods to solve
+                                              160                                                                                   0.15                                     the user access control and battery prediction problems in a
+                                                                                                                                                                             multi-user EH based communication system. With only causal
+                                              140                                                                                                                            information regarding the channel and UE battery states, the
+
+
+
+
+   Battery prediction loss of all the users                                              Battery prediction loss of all the users
+                                                                                                                                                                             LSTM-DQN based scheduling algorithm was designed to find
+                                              120
+                                                                                                                                                                             the optimal policy with the objective of maximizing the long-
+                                                                                                                                     0.1
+                                              100                                                                                                                            term discounted uplink sum rate, driven by only instantaneous
+                                                                                                                                                                             system information. The battery state prediction algorithm
+                                               80                                                                                                                            based on deep LSTM was proposed to minimize the prediction
+                                                                                                                                                                             loss. Furthermore, the joint problem was considered, where
+                                               60
+                                                                                                                                    0.05                                     we proposed a two-layer LSTM based network which is
+                                               40                                                                                                                            trained jointly with deep Q-learning to maximize the long-
+                                                                                                                                                                             term discounted sum rate and minimize the cumulative battery
+                                               20                                                                                                                            prediction loss simultaneously. The simulation results under
+                                                0                                                                                     0
+                                                                                                                                                                             different conditions were also provided to illustrate the effec-
+                                                    0          2          4          6                                                     3          3.1           3.2      tiveness of our proposed RL based methods.
+                                                            (a)Training steps 104                                                              (b)Training steps 104
+
+                                                    Fig. 11: Battery prediction loss vs. training steps.
+                                                                                                                                                                                                           R EFERENCES
+                                                                                                                                                                              [1] P. Kamalinejad, C. Mahapatra, Z. Sheng, S. Mirabbasi, V. C. Leung,
+steps. Compared with the offline upper bound, we can observe                                                                                                                      and Y. L. Guan, “Wireless energy harvesting for the internet of things,”
+                                                                                                                                                                                  IEEE Commun. Mag., vol. 53, no. 6, pp. 102–108, June 2015.
+that though the average sum rate of the proposed DQN cannot                                                                                                                   [2] Z. Ni, R. V. Bhat, and M. Motani, “On dual-path energy-harvesting
+achieve the upper bound, the performance gap between the two                                                                                                                      receivers for IoT with batteries having internal resistance,” IEEE Internet
+gets smaller as the training step increases. It can be seen in Fig.                                                                                                               Things J., pp. 1–1, Mar. 2018.
+                                                                                                                                                                              [3] S. Ulukus, A. Yener, E. Erkip, O. Simeone, M. Zorzi, P. Grover, and
+9 that after getting stable, the average reward of the proposed                                                                                                                   K. Huang, “Energy harvesting wireless communications: A review of
+joint algorithm is 9.96% higher than that of the MP approach,                                                                                                                     recent advances,” IEEE J. Sel. Areas Commun., vol. 33, no. 3, pp. 360–
+21.1% higher than the round-robin approach, 24.7% higher                                                                                                                          381, Mar. 2015.
+                                                                                                                                                                              [4] W. Wang, R. Wang, H. Mehrpouyan, N. Zhao, and G. Zhang, “Beam-
+than the random scheduling approach, and 4.14% lower than                                                                                                                         forming for simultaneous wireless information and power transfer in
+the offline scheduling. The average sum rates under different                                                                                                                     two-way relay channels,” IEEE Access, vol. 5, no. 6, pp. 9235–9250,
+numbers of available channels and battery capacities are shown                                                                                                                    May. 2017.
+                                                                                                                                                                              [5] M. Chu, B. He, X. Liao, Z. Gao, and V. C. Leung, “On the design
+in Fig. 10. It can be observed that the proposed DQN algorithm                                                                                                                    of power splitting relays with interference alignment,” IEEE Trans.
+always defeats the MP, round-robin and random approaches                                                                                                                          Commun., vol. 66, no. 4, pp. 1–12, Dec. 2017.
+when the number of available channels changes from 2 to 20                                                                                                                    [6] D. T. Thien D. Nguyen, Jamil Y.Khan, “A self-sustainable RF energy
+and the battery capacity changes from 5 to 10 units. Besides,                                                                                                                     harvesting algorithm for WSN-based IoT applications,” in Proc. IEEE
+                                                                                                                                                                                  GlobeCom, Singapore, Dec. 2017, pp. 168–172.
+it is obvious that the average sum rate of the proposed DQN                                                                                                                   [7] Z. Yang, W. Xu, Y. Pan, C. Pan, and M. Chen, “Energy efficient resource
+algorithm is close to the upper bound. Furthermore, we see                                                                                                                        allocation in machine-to-machine communications with multiple access
+that the average sum rate increases with the increase of battery                                                                                                                  and energy harvesting for IoT,” IEEE Internet Things J., vol. 5, no. 1,
+                                                                                                                                                                                  pp. 229–245, Nov. 2017.
+capacity and the number of available channels, owing to the                                                                                                                   [8] K. Han and K. Huang, “Wirelessly powered backscatter communication
+reduction of battery overflow.                                                                                                                                                    networks: Modeling, coverage, and capacity,” IEEE Trans. Wireless
+   The performance of the corresponding battery prediction                                                                                                                        Commun., vol. 16, no. 4, pp. 2548–2561, Apr. 2017.
+                                                                                                                                                                              [9] K. Tutuncuoglu and A. Yener, “Optimum transmission policies for bat-
+network for the joint scheme is shown in Fig. 11. Compared                                                                                                                        tery limited energy harvesting nodes,” IEEE Trans. Wireless Commun.,
+with Fig. 9, we see that the battery prediction loss goes to a                                                                                                                    vol. 11, no. 3, pp. 1180–1189, Mar. 2012.
+                                                                                                                                                           12
+
+
+
+[10] J. Ren, J. Hu, D. Zhang, H. Guo, Y. Zhang, and X. Shen, “RF energy          [32] R. S. Sutton and A. G. Barto, Reinforcement learning: An introduction,
+     harvesting and transfer in cognitive radio sensor networks: Opportunities        2nd ed. MIT press Cambridge, 2014.
+     and challenges,” IEEE Commun. Mag., vol. 56, no. 1, pp. 104–110, Jan.       [33] S. Verdu, “Fifty years of shannon theory,” IEEE Trans. Inf. Theory,
+     2018.                                                                            vol. 44, no. 6, pp. 2057–2078, Apr. 1998.
+[11] A. Ortiz, H. Al-Shatri, T. Weber, and A. Klein, “Multi-agent reinforce-     [34] K. Narasimhan, T. Kulkarni, and R. Barzilay, “Language understanding
+     ment learning for energy harvesting two-hop communications with full             for text-based games using deep reinforcement learning,” arXiv preprint
+     cooperation,” arXiv preprint arXiv:1702.06185, Feb. 2017.                        arXiv:1506.08941, June 2015.
+[12] X. Di, K. Xiong, P. Fan, H.-C. Yang, and K. B. Letaief, “Optimal            [35] K. Cho, B. Van Merriënboer, C. Gulcehre, D. Bahdanau, F. Bougares,
+     resource allocation in wireless powered communication networks with              H. Schwenk, and Y. Bengio, “Learning phrase representations using
+     user cooperation,” IEEE Trans. Wireless Commun., vol. 16, no. 12, pp.            RNN encoder-decoder for statistical machine translation,” arXiv preprint
+     7936–7949, Dec. 2017.                                                            arXiv:1406.1078, June 2014.
+[13] J. Yang and S. Ulukus, “Optimal packet scheduling in a multiple access      [36] T. Mikolov, S. Kombrink, L. Burget, J. Černockỳ, and S. Khudanpur,
+     channel with energy harvesting transmitters,” J. Commun. and Netw.,              “Extensions of recurrent neural network language model,” in Proc.
+     vol. 14, no. 2, pp. 140–150, Apr. 2012.                                          ICASSP, Prague, Czech Republic, May. 2011, pp. 5528–5531.
+[14] P. Blasco and D. Gunduz, “Multi-access communications with energy           [37] R. Zhang, X. Jiang, T. Taleb, B. Li, H. Qin, Z. Zhong, and X. Zhang,
+     harvesting: A multi-armed bandit model and the optimality of the                 “Connecting a city by wireless backhaul: 3d spatial channel characteri-
+     myopic policy,” IEEE J. Sel. Areas Commun., vol. 33, no. 3, pp. 585–             zation and modeling perspectives,” IEEE Commun. Mag., vol. 55, no. 5,
+     597, Mar. 2015.                                                                  pp. 62–69, May. 2017.
+[15] M. B. Khuzani and P. Mitran, “On online energy harvesting in multiple
+     access communication systems,” IEEE Trans. Inf. Theory, vol. 60, no. 3,
+     pp. 1883–1898, Mar. 2014.
+[16] P. Blasco, D. Gunduz, and M. Dohler, “Low-complexity scheduling
+     policies for energy harvesting communication networks,” in Proc. IEEE
+     ISIT, Istanbul, Turkey, July 2013, pp. 1601–1605.
+[17] C. Wang, J. Li, Y. Yang, and F. Ye, “Combining solar energy harvesting
+     with wireless charging for hybrid wireless sensor networks,” IEEE Trans.
+     Mobile Comput., vol. 17, no. 3, pp. 560–576, Mar. 2018.
+[18] P. Sakulkar and B. Krishnamachari, “Online learning schemes for
+     power allocation in energy harvesting communications,” IEEE Trans.
+     Inf. Theory, pp. 1–1, Nov. 2017.
+[19] P. Blasco, D. Gunduz, and M. Dohler, “A learning theoretic approach
+     to energy harvesting communication system optimization,” IEEE Trans.
+     Wireless Commun., vol. 12, no. 4, pp. 1872–1882, Apr. 2013.
+[20] A. Ortiz, H. Al-Shatri, X. Li, T. Weber, and A. Klein, “Reinforcement
+     learning for energy harvesting point-to-point communications,” in Proc.
+     IEEE ICC, Kuala Lumpur, Malaysia, May. 2016, pp. 1–6.
+[21] G. J. Gordon, “Reinforcement learning with function approximation
+     converges to a region,” in Proc. NIPS, San Francisco, USA, Nov. 2001,
+     pp. 1040–1046.
+[22] V. Mnih, K. Kavukcuoglu, D. Silver, A. A. Rusu, J. Veness, M. G.
+     Bellemare, A. Graves, M. Riedmiller, A. K. Fidjeland, G. Ostrovski
+     et al., “Human-level control through deep reinforcement learning,”
+     Nature, vol. 518, no. 7540, pp. 529–534, Feb. 2015.
+[23] V. Mnih, K. Kavukcuoglu, D. Silver, A. Graves, I. Antonoglou, D. Wier-
+     stra, and M. Riedmiller, “Playing atari with deep reinforcement learn-
+     ing,” arXiv preprint arXiv:1312.5602, Dec. 2013.
+[24] S. Gu, T. Lillicrap, I. Sutskever, and S. Levine, “Continuous deep Q-
+     learning with model-based acceleration,” in Proc. Intl. Conf. on Machine
+     Learning, New York, USA, June 2016, pp. 2829–2838.
+[25] M. Deruyck, D. Renga, M. Meo, L. Martens, and W. Joseph, “Account-
+     ing for the varying supply of solar energy when designing wireless
+     access networks,” IEEE Trans. on Green Commun. and Netw., vol. 2,
+     no. 1, pp. 275–290, Mar. 2018.
+[26] S. Kosunalp, “A new energy prediction algorithm for energy-harvesting
+     wireless sensor networks with Q-learning,” IEEE Access, vol. 4, no. 7,
+     pp. 5755–5763, Sep. 2016.
+[27] A. Cammarano, C. Petrioli, and D. Spenza, “Online energy harvesting
+     prediction in environmentally powered wireless sensor networks,” IEEE
+     Sensors J., vol. 16, no. 17, pp. 6793–6804, Sep. 2016.
+[28] H. U. Yildiz, V. C. Gungor, and B. Tavli, “A hybrid energy harvesting
+     framework for energy efficiency in wireless sensor networks based
+     smart grid applications,” in 2018 17th Annual Mediterranean Ad Hoc
+     Networking Workshop (Med-Hoc-Net). Capri, Italy: IEEE, June 2018,
+     pp. 1–6.
+[29] A. A. Nasir, X. Zhou, S. Durrani, and R. A. Kennedy, “Relaying
+     protocols for wireless energy harvesting and information processing,”
+     IEEE Trans. Wireless Commun., vol. 12, no. 7, pp. 3622–3636, Jul.
+     2013.
+[30] R. Zhang, J. Wang, Z. Zhong, C. Li, X. Du, and M. Guizani, “Energy-
+     efficient beamforming for 3.5 GHz 5G cellular networks based on 3D
+     spatial channel characteristics,” Elsevier Comput. Commun., vol. 121,
+     no. 5, pp. 59–70, Mar. 2018.
+[31] X. Zhou, B. Bai, and W. Chen, “Greedy relay antenna selection for sum
+     rate maximization in amplify-and-forward mimo two-way relay channels
+     under a holistic power model,” IEEE Trans. Wireless Commun., vol. 19,
+     no. 9, pp. 1648–1651, Jun. 2015.
+

@@ -1,0 +1,112 @@
+% !TeX root = main.tex
+\begin{frame}{B. Preliminaries: Markov Decision Process}
+    \centering
+    $\mathcal{M} = (\mathcal{S}, \mathcal{A}, \mathcal{P}, r, \gamma)$
+    \par\vspace{0.2cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.58\textwidth}
+            \begin{block}{Các thành phần của MDP}
+                \small
+                \begin{tabular}{@{}ll@{}}
+                    $\mathcal{S}$ & State \\
+                    $\mathcal{A}$ & Action \\
+                    $\mathcal{P}$ & Transition Probability \\
+                    $r: \mathcal{S}\times\mathcal{A}\to\mathbb{R}$ & Reward Function \\
+                    $\gamma$ & Discount Factor
+                \end{tabular}
+            \end{block}
+        \end{column}
+        \begin{column}{0.38\textwidth}
+            \begin{block}{Agent BS}
+                \small
+                \textbf{Mục tiêu}\\
+                Tối đa hóa phần thưởng dài hạn.
+                \par\medskip
+                \textbf{Chính sách}\\[0.2em]
+                $\pi: \mathcal{S} \to \mathcal{A}$
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{block}{Tính chất Markov}
+        \small
+        \[
+            p(s', r \mid s, a)
+            = \Pr\{S_{t+1}=s', R_{t+1}=r \mid S_t=s, A_t=a\}
+        \]
+    \end{block}
+    \begin{alertblock}{Thách thức}
+        \small Không gian trạng thái và hành động lớn.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{B. Preliminaries: Reward function}
+
+    \textbf{Tổng phần thưởng có chiết khấu (Discounted Return)}
+
+    \vspace{0.5cm}
+    \setcounter{equation}{2}
+
+
+    \begin{equation}
+        R_t^\gamma = \sum_{k=t}^{\infty}
+        \gamma^{k-t} R_{k+1}
+        \label{eq:discounted_return}
+    \end{equation}
+
+    \vspace{0.3cm}
+
+    Trong đó:
+    \begin{itemize}
+        \item $R_{k+1}$: Phần thưởng nhận được tại bước $k+1$.
+        \item $\gamma \in [0,1)$: Hệ số chiết khấu.
+        \item $R_t^\gamma$: Tổng phần thưởng có chiết khấu từ thời điểm $t$.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{B. Preliminaries: State value function \& Action value function}
+
+    \textbf{State-value function}
+
+    \begin{equation}
+        \begin{aligned}
+            V_\pi(s)
+            &= \mathbb{E}_\pi[R_t^\gamma \mid S_t=s] \\
+            &= \mathbb{E}_\pi\left[
+                \sum_{k=t}^{\infty}
+                \gamma^{k-t}R_{k+1}
+                \mid S_t=s
+            \right]
+        \end{aligned}
+    \end{equation}
+    % reward kì vọng khi tuân theo chính sánh pi của trạng thái s
+
+    \textbf{Action-value function}
+
+    \begin{equation}
+        \begin{aligned}
+            Q_\pi(s,a)
+            &= \mathbb{E}_\pi[R_t^\gamma \mid S_t=s,A_t=a] \\
+            &= \mathbb{E}_\pi\left[
+                \sum_{k=t}^{\infty}
+                \gamma^{k-t}R_{k+1}
+                \mid S_t=s,A_t=a
+            \right]
+        \end{aligned}
+    \end{equation}
+    % reward kì vọng khi tuân theo chính sánh pi của trạng thái s và hành động a
+\end{frame}
+
+\begin{frame}{B. Preliminaries: Chính sách tối ưu}
+    Chính sách tối ưu: \\
+    ${\pi^* = \arg\max_\pi V_\pi(s)}$\\
+    ${V_{\pi^*}(s) = \max_{a' \in \mathcal{A}} Q_{\pi^*}(s, a')}$\\
+    Phương trình tối ưu Bellman:
+    \begin{equation}
+        \begin{aligned}
+            Q_{\pi^*}(s, a) &= \mathbb{E}\left[R_{t+1} + \gamma \max_{a'} Q_{\pi^*}(S_{t+1}, a') \mid S_t=s, A_t=a\right]
+                           \\&= \sum_{s'} p\bigl(s' \mid s, a\bigr)\left[r(s, a, s') + \gamma \max_{a'} Q_{\pi^*}(s', a')\right]
+        \end{aligned}
+    \end{equation}
+\end{frame}

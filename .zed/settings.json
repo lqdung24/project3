@@ -1,0 +1,26 @@
+{
+  "lsp": {
+    "texlab": {
+      "settings": {
+        "texlab": {
+          "build": {
+            "onSave": true,
+            "forwardSearchAfter": false,
+            "executable": "/home/lqdung/Downloads/8. project 3/slides/.tools/tectonic",
+            "args": [
+              "--keep-logs",
+              "--print",
+              "--synctex",
+              "--outdir",
+              "/home/lqdung/Downloads/8. project 3/slides/build",
+              "%f"
+            ]
+          },
+          "auxDirectory": "/home/lqdung/Downloads/8. project 3/slides/build",
+          "pdfDirectory": "/home/lqdung/Downloads/8. project 3/slides/build",
+          "forwardSearch": {}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="980" viewBox="0 0 1560 980">
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker></defs>
+<rect width="1560" height="980" fill="white"/>
+<rect x="90" y="175" width="1380" height="650" fill="none" stroke="#262626" stroke-width="2.5" stroke-dasharray="10 9"/>
+<rect x="140" y="505" width="1280" height="275" rx="29" fill="none" stroke="#1558F8" stroke-width="3.5"/>
+<rect x="360" y="235" width="840" height="160" rx="25" fill="none" stroke="#FF2632" stroke-width="3.2"/>
+<g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#141414">
+<text x="635" y="125" text-anchor="start" font-size="36" font-family="DejaVu Serif" font-style="italic">Q(Sₜ, a)</text>
+<text x="839" y="125" text-anchor="start" font-size="33" font-family="DejaVu Serif">∈ ℝ</text>
+<text x="923" y="103" text-anchor="start" font-size="22" font-family="DejaVu Serif" font-style="italic">1×L</text>
+<text x="780" y="306" font-size="34">Fully connected network layer</text>
+<text x="780" y="359" font-size="30" font-family="serif" font-style="italic">w<tspan font-size="21" baseline-shift="sub">f</tspan></text>
+<text x="778" y="563" font-size="34">LSTM network layer</text>
+</g>
+<g stroke="#979797" stroke-width="2" fill="white">
+<rect x="215" y="613" width="170" height="125" rx="27"/>
+<rect x="500" y="613" width="170" height="125" rx="27"/>
+<rect x="1130" y="613" width="170" height="125" rx="27"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-size="27" fill="#161616" text-anchor="middle">
+<text x="300" y="648">LSTM</text><text x="300" y="683">unit</text><text x="300" y="716" font-family="serif" font-style="italic">w₁</text>
+<text x="585" y="648">LSTM</text><text x="585" y="683">unit</text><text x="585" y="716" font-family="serif" font-style="italic">w₂</text>
+<text x="1215" y="648">LSTM</text><text x="1215" y="683">unit</text><text x="1215" y="716" font-family="serif" font-style="italic">wₜ</text>
+<text x="873" y="692" font-size="44">…</text>
+<text x="854" y="445" text-anchor="start" font-family="DejaVu Serif" font-style="italic" font-size="31">Q</text>
+<text x="879" y="455" text-anchor="start" font-family="DejaVu Serif" font-size="18">minibatch</text>
+<text x="985" y="445" text-anchor="start" font-family="DejaVu Serif" font-style="italic" font-size="31">(Sₜ, a)</text>
+<text x="1132" y="445" text-anchor="start" font-family="DejaVu Serif" font-size="29">∈ ℝ</text>
+<text x="1215" y="423" text-anchor="start" font-family="DejaVu Serif" font-style="italic" font-size="18">batchsize×L</text>
+<text x="1352" y="896" font-family="serif" font-style="italic" font-size="34">Sₜ</text>
+<text x="466" y="892" text-anchor="start" font-family="serif" font-style="italic" font-size="34">φ</text>
+<text x="485" y="902" text-anchor="start" font-family="serif" font-style="italic" font-size="20">A</text>
+<text x="508" y="892" text-anchor="start" font-family="serif" font-style="italic" font-size="34">(θₐ)</text>
+</g>
+<g stroke="#222" stroke-width="2.7" fill="none" marker-end="url(#arr)">
+<path d="M780 235 V151"/>
+<path d="M385 675 H498"/><path d="M670 675 H816"/><path d="M923 675 H1127"/><path d="M1300 675 H1393"/>
+<path d="M1215 613 V474 H780 V397"/>
+<path d="M1215 857 V740"/>
+</g>
+</svg>

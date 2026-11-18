@@ -1,0 +1,93 @@
+% !TeX root = main.tex
+\section{I. Introduction}
+
+\begin{frame}{Introduction}
+Energy Harvesting (EH) giúp các thiết bị IoT (User equipments - UE) hoạt động được lâu hơn
+
+Năng lượng thu được mang tính ngẫu nhiên về thời điểm và lượng.
+
+\end{frame}
+\begin{frame}{Contributions}
+
+I.  LSTM-DQN-based Access Control
+
+Long short-term memory (LSTM) deep Q-network cho access control; 
+
+Biết trạng thái kênh truyền (CPG); giả định biết mức pin;
+
+II. Deep LSTM-based Battery Prediction
+
+Access control: round-robin;
+Sử dụng deep LSTM neural network để dự đoán mức pin, tối ưu hóa prediction loss.
+
+III. kết hợp access control và battery prediction
+
+Dùng mạng LSTM-DQN 2 lớp.\\
+Lớp đầu dự đoán mức pin;\\
+Lớp 2 xây dựng chính sách access control\\
+
+
+\end{frame}
+
+\section{II. System model and preliminaries}
+\begin{frame}{A. System model}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.57\textwidth}
+\scriptsize
+    % N User Equipments (UEs) chỉ có nguồn năng lượng duy nhất đến từ havasted energy. \\
+    % 1 Base Station (BS)\\
+    Hoạt động theo các khe thời gian (TS) có độ dài bằng nhau, chuẩn hóa bằng 1.\\
+    BS chọn K trong số N user equipments (UEs) để truy cập đường truyền lên. ($K \leq N$)\\
+    ${K}$: số kênh uplink trực giao khả dụng.\\
+    ${N}$: Tập các UE
+    ${K_t}$: Tập các UE được chọn trong timeslot t\\
+    ${H_{it}}$: Channel power gain (CPG) giữa ${UE_i}$ và BS tại TS t\\
+    ${H_t = \{H_{1t}, H_{2t}, \ldots, H_{Nt}\}}$ là tập các channel power gain tại TS t. \\
+    
+    Các giả định:\\
+    CPG được cập nhật đầu mỗi TS, không đổi trong TS đó.\\
+    UE luôn có data để gửi.\\
+    BS có vị trí cố định, UE di chuyển ngẫu nhiên (random walks) giữa các TS.\\
+\end{column}
+\begin{column}{0.41\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig1.png}
+    \par\smallskip
+    {\scriptsize Fig. 1: System model: N EH users with finite-size batteries and K orthogonal access channels.\par}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{A. System model (cont.)}
+    ${C}$: dung lượng pin, bằng nhau cho tất cả các UE.\\
+    ${E_{it}} \in  \mathbb{R}$: năng lượng thu được trong TS t của ${UE_i}$.\\
+    ${B_{it}} \in \{0,...,C\}$: năng lượng còn lại trong pin của ${UE_i}$, cập nhật tại đầu TS t.\\
+    ${B_t = \{B_{1t}, B_{2t}, \ldots, B_{Nt}\}}$ là tập các năng lượng còn lại trong pin của tất cả các UE tại TS t.\\
+    ${P}$: công suất phát của UE.\\
+    ${E_{it}}$ thu hoạch được trong ${t_i}$, lưu trữ trong pin, sử dụng trong ${t_i+1}$.\\
+    Các giả định: \\
+    Quá trình nạp, xả được coi là lí tưởng hóa.\\
+    Khi pin đầy, ngừng nạp.\\
+    Cho rằng năng lượng chỉ dùng để truyền dữ liệu.\\
+        Năng lượng kích hoạt mạch EH không đáng kể ( $<23$ lần ).\\
+
+\end{frame}
+
+\begin{frame}{A. System model (cont.)}
+    $I_{it} \in \{0,1\}$: chỉ báo ${UE_i}$ được chọn trong TS t.\\
+    ${z_{it} \in \{0, 1\}}$: trạng thái truyền dữ liệu\\
+    ${P \leq B_{it}}$ thì ${z_{it} = 1}$, ngược lại ${z_{it} = 0}$.\\
+    Trạng thái pin của ${UE_i}$:\\
+    ${z_{it}I_{it}P \leq B_{it}}$\\
+    ${B_{i(t+1)} = min\{B_{it} + E_{it} - z_{it}I_{it}P, C\}}$\\
+\end{frame}
+
+\begin{frame}{B. Preliminaries}
+    \begin{itemize}
+        \item MDP: Markov Decision Process
+        \item Q-learning: học chính sách tối ưu dựa trên giá trị Q
+        \item DQN: Deep Q-Network, sử dụng mạng neural để xấp xỉ giá trị Q
+        \item LSTM: Long Short-Term Memory, một loại mạng neural hồi tiếp (RNN) có khả năng ghi nhớ thông tin dài hạn
+    \end{itemize}
+
+\end{frame}

@@ -1,0 +1,2 @@
+power unit -> w: 1 unit = 5dBm => 2 unit = 10dBm; other way is 1 unit = 5dBm = 0.0031 W
+energy harvesting: năng lượng đến theo phân phối possion, tốc độ đến khác nhau, nhưng mỗi lần đến nhận đc bao nhiêu thì ko biết.

@@ -1,0 +1,197 @@
+% !TeX root = main-week10-11.tex
+\begin{frame}{II. B. Preliminaries: LSTM}
+    Long Short-Term Memory (LSTM): một loại recurrent neural network (RNN).\\
+    Học các quan hệ phụ thuộc dài hạn trong chuỗi dữ liệu.\\
+    Các gate điều khiển thông tin được giữ lại, thêm vào và đưa ra.
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\textwidth,height=0.48\textheight,keepaspectratio]{figure-02.pdf}
+        \caption{Một LSTM cell.}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{II. B. Preliminaries: LSTM (cont.)}
+    \small
+    $x_t$: input hiện tại; $h_{t-1}$, $c_{t-1}$: hidden state và cell state trước đó.
+
+    \medskip
+    \textbf{Forget gate} $f_t = \sigma\big(W_f[h_{t-1},x_t]+b_f\big)$\\
+    Quyết định phần bộ nhớ cũ cần giữ lại.
+
+    \smallskip
+    \textbf{Input gate} $i_t = \sigma\big(W_i[h_{t-1},x_t]+b_i\big)$\\
+    Quyết định mức độ ghi thông tin mới vào bộ nhớ.
+
+    \smallskip
+    \textbf{Cell candidate} $\tilde c_t = \tanh\big(W_c[h_{t-1},x_t]+b_c\big)$\\
+    Thông tin mới có thể thêm vào.
+
+    \smallskip
+    \textbf{Cell state} $c_t = f_t\odot c_{t-1}+i_t\odot\tilde c_t$\\
+    Kết hợp bộ nhớ cũ được giữ lại và thông tin mới.
+
+    \smallskip
+    \textbf{Output gate} $o_t = \sigma\big(W_o[h_{t-1},x_t]+b_o\big)$\\
+    Chọn thông tin đưa ra hidden state: $h_t = o_t\odot\tanh(c_t)$.
+
+    \medskip
+    $\sigma$: sigmoid; $\odot$: nhân từng phần tử; $[h_{t-1},x_t]$: ghép vector.\\
+    $W$, $b$: trọng số và bias cần học.
+\end{frame}
+
+\begin{frame}{C. Performance metrics}
+1. Sum rate of all uplink transmissions\\
+\begin{equation}
+\mathcal{R}_t = \sum_{i \in \mathcal{K}_t} z_{it} \mathcal{F} \log\left(1 + \frac{P H_{it}}{\sigma^2}\right),
+\end{equation}
+\(\mathcal{F}\): băng thông phổ\\
+\(\sigma^2\): công suất nhiễu\\
+2. Prediction loss (batery prediction)\\
+\begin{equation}
+    \mathcal{P}_{\mathrm{loss}}(t) =
+    \sqrt{\sum_{i \in \mathcal{K}_t} \left|B_{it} - b_{it}\right|^2},
+\end{equation}
+
+\end{frame}
+
+\section{III. ACCESS CONTROL WITH RL}
+
+\begin{frame}{III. A. Problem Formulation}
+    Mục tiêu: Tối đa long-term uplink sum rate\\
+    State: ${\mathcal{S}_t = \{H_t, B_t\}}$\\
+    Action ${A}$ tập các bộ UE có thể chọn\\
+    Tổng phần thưởng có chiết khấu:
+    \begin{equation}
+        \begin{aligned}
+            \mathcal{R}_t^\gamma
+            &= \sum_{k=t}^{\infty} \gamma^{k-t} \mathcal{R}_{k+1} \\
+            &= \sum_{k=t}^{\infty} \gamma^{k-t}
+               \sum_{i \in \mathcal{K}_{k+1}} z_{i(k+1)} \mathcal{F}
+               \log\left(1 + \frac{P H_{i(k+1)}}{\sigma^2}\right).
+        \end{aligned}
+    \end{equation}
+    \setcounter{equation}{10}
+\end{frame}
+
+\begin{frame}{III. A. Problem Formulation (cont)}
+    Phát biểu bài toán tối ưu:
+    \begin{subequations}
+        \begin{align}
+            \max_{\pi}\quad & J_1(\pi) = \mathbb{E}(R_t^\gamma \mid \pi)\\
+            \text{với điều kiện}\quad & \text{(1) và (2) (về mức pin của UE)}, \\
+            & \sum_{i=1}^{N} I_{it} = K.
+        \end{align}
+    \end{subequations}
+\end{frame}
+
+\begin{frame}{III. B. LSTM-DQN based Access control network}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.9\textwidth,height=0.65\textheight,keepaspectratio]{access-control-network.pdf}
+        \caption{Mạng điều khiển truy nhập dựa trên LSTM $\phi_A(\theta_a)$.}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{III.B. Thuật toán 1: Mã giả}
+    \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.27\textwidth}
+        \small
+        \textbf{Input}\\
+        $S_t=\{H_t,B_t\}$\\
+        Kênh truyền và mức pin hiện tại.
+
+        \medskip
+        \textbf{Output mạng}\\
+        $Q(S_t,a;\theta_a)$\\
+        cho mỗi $a\in\mathcal A$.
+
+        \medskip
+        \textbf{Action}\\
+        $A_t$: nhóm $K$ UE được chọn để truyền uplink.
+
+        \medskip
+        \textbf{Mục tiêu}\\
+        Tối đa long-term uplink sum rate.
+    \end{column}
+    \begin{column}{0.70\textwidth}
+    \scriptsize
+    \begingroup
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabular}{@{}r p{\dimexpr\linewidth-2.3em\relax}@{}}
+        \hline
+        1 & Khởi tạo bộ nhớ kinh nghiệm $\mathcal D$. \\
+        2 & Khởi tạo mạng $\phi_A$ với trọng số ngẫu nhiên $\theta_a$. \\
+        3 & Khởi tạo số lượt $E_p$. \\
+        4 & Khởi tạo môi trường, nhận quan sát ban đầu $S_1$. \\
+        5 & \textbf{for} $t=1,\ldots,\infty$ \textbf{do} \\
+        6 & \quad\textbf{if} $\operatorname{random}()\leq\epsilon$ \textbf{then} \\
+        7 & \qquad Chọn ngẫu nhiên hành động $A_t\in\mathcal A$. \\
+        8 & \quad\textbf{else} \\
+        9 & \qquad Tính $Q(S_t,a)$ với mọi $a\in\mathcal A$ bằng mạng $\phi_A$. \\
+        10 & \qquad Chọn $A_t=\arg\max_{a\in\mathcal A}Q(S_t,a)$. \\
+        11 & \quad\textbf{end if} \\
+        12 & \quad Thực hiện $A_t$, nhận $R_t$ và trạng thái mới $S_{t+1}$. \\
+        13 & \quad Lưu $(S_t,A_t,R_t,S_{t+1})$ vào $\mathcal D$. \\
+        14 & \quad Lấy mini-batch $(\tilde s,\tilde a,\tilde r,\hat s)$ ngẫu nhiên từ $\mathcal D$. \\
+        15 & \quad Đặt $y_t=\tilde r$ nếu kết thúc lượt; ngược lại,\newline
+             \quad $y_t=\tilde r+\gamma\max_{\hat a}Q(\hat s,\hat a;\theta_a^-)$. \\
+        16 & \quad Cập nhật $\theta_a$ bằng SGD với hàm mất mát\newline
+             \quad $L_t(\theta_a)=\big(y_t-Q(\tilde s,\tilde a;\theta_a)\big)^2$. \\
+        17 & \textbf{end for} \\
+        \hline
+    \end{tabular}
+    \endgroup
+    \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{III.B. Thuật toán 1: Chọn hành động và tương tác}
+    \textbf{Tại mỗi khe thời gian $t$:}
+    \begin{enumerate}
+        \item Nhận trạng thái $S_t$ và chọn hành động theo chính sách
+        $\epsilon$-tham lam:
+        \[
+            A_t=\begin{cases}
+                \text{chọn ngẫu nhiên trong }\mathcal A,
+                    & \text{với xác suất }\epsilon,\\[0.3em]
+                \displaystyle\arg\max_{a\in\mathcal A}Q(S_t,a;\theta_a),
+                    & \text{với xác suất }1-\epsilon.
+            \end{cases}
+        \]
+        \item BS thông báo nhóm UE được chọn; thực hiện $A_t$, nhận phần
+        thưởng $\mathcal R_t$ và quan sát trạng thái mới $S_{t+1}$.
+        \item Lưu chuyển tiếp vào bộ nhớ:
+        \[
+            e_t=(S_t,A_t,\mathcal R_t,S_{t+1})\longrightarrow\mathcal D.
+        \]
+    \end{enumerate}
+    \textbf{Khám phá} giúp thử các nhóm UE khác nhau;
+    \textbf{khai thác} chọn nhóm có giá trị dài hạn ước lượng cao nhất.
+\end{frame}
+
+\begin{frame}{III.B. Thuật toán 1: Học từ bộ nhớ kinh nghiệm}
+    \begin{enumerate}
+        \item Lấy ngẫu nhiên một lô nhỏ gồm $M$ chuyển tiếp
+        $(s_j,a_j,r_j,s'_j)$ từ $\mathcal D$.
+        \item Tính giá trị mục tiêu cho từng chuyển tiếp:
+        \[
+            y_j=\begin{cases}
+                r_j, & \text{nếu chuyển tiếp kết thúc lượt},\\[0.3em]
+                r_j+\gamma\displaystyle\max_{a'\in\mathcal A}
+                Q(s'_j,a';\theta_a^-), & \text{ngược lại}.
+            \end{cases}
+        \]
+        \item Cập nhật mạng bằng hạ gradient trên sai số bình phương:
+        \[
+            \mathcal L(\theta_a)=\frac{1}{M}\sum_{j=1}^{M}
+            \big(y_j-Q(s_j,a_j;\theta_a)\big)^2,
+            \qquad
+            \theta_a\leftarrow\theta_a-\alpha\nabla_{\theta_a}\mathcal L.
+        \]
+    \end{enumerate}
+    \small
+    $\alpha$: tốc độ học; $\theta_a^-$: trọng số dùng để tính Q mục tiêu,
+    được giữ cố định trong bước cập nhật.
+    Sau đó tiếp tục tương tác ở khe $t+1$.
+\end{frame}

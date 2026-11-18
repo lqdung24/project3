@@ -1,0 +1,9 @@
+N = 30 # số UE
+K = 15 # số kênh truyền
+BATTERY_CAPACITY = 100 # dung lượng pin, tính bằng đơn vị năng lượng
+CELL_RANGE = 500  # phạm vi của mỗi cell - mét
+TX_POWER = 2 # công suất phát -瓦特
+BW = 5*10**6 # băng thông - Hzq
+noise_power_watt = 1 # công suất nhiễu
+harvest_rates = 10 # tốc độ Poisson thu hoạch của từng UE
+seed = 42 # seed để tái lập mô phỏng

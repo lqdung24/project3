@@ -1,0 +1,293 @@
+% Biên dịch bằng XeLaTeX hoặc Tectonic (Unicode).
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[margin=0.68in,columnsep=0.17in,top=0.65in,bottom=0.6in]{geometry}
+\usepackage{fontspec}
+\setmainfont{FreeSerif}
+\setsansfont{DejaVu Sans}
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks,unicode,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Điều khiển đa truy nhập và dự đoán pin dựa trên học tăng cường với thu hoạch năng lượng trong hệ thống IoT},pdfauthor={Man Chu; Hang Li; Xuewen Liao; Shuguang Cui},pdflang={vi}}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}{\centering\normalfont\normalsize}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\captionsetup{font=small,labelsep=colon}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\thefootnote}{}
+\setlist[itemize]{leftmargin=1.3em,itemsep=3pt,topsep=3pt}
+\newcommand{\fig}[3]{\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/figure-#1.pdf}\caption{#2}\label{#3}\end{figure}}
+\newenvironment{algorithmvn}[2]{\par\medskip\noindent\begin{minipage}{\columnwidth}\hrule\smallskip\textbf{Thuật toán #1}\enspace #2\smallskip\hrule\small\begin{enumerate}[leftmargin=1.8em,label=\arabic*:,itemsep=1pt,parsep=0pt,topsep=2pt]}{\end{enumerate}\smallskip\hrule\end{minipage}\par\medskip}
+\title{\vspace{-1.5em}Điều khiển đa truy nhập và dự đoán pin\\dựa trên học tăng cường với thu hoạch\\năng lượng trong hệ thống IoT}
+\author{Man Chu, Hang Li, \textit{Thành viên IEEE}, Xuewen Liao, \textit{Thành viên IEEE},\\và Shuguang Cui, \textit{Hội viên IEEE}}
+\date{}
+\begin{document}
+\maketitle
+\begingroup\small\bfseries
+\noindent Tóm tắt—Thu hoạch năng lượng (EH) là một kỹ thuật đầy hứa hẹn để bảo đảm hoạt động lâu dài và tự duy trì cho các hệ thống Internet vạn vật (IoT). Trong bài báo này, chúng tôi nghiên cứu bài toán kết hợp điều khiển truy nhập và dự đoán pin trong một hệ thống IoT tế bào nhỏ gồm nhiều thiết bị người dùng (UE) có khả năng EH và một trạm gốc (BS) với số kênh truy nhập đường lên hạn chế. Mỗi UE có một pin sạc lại được với dung lượng hữu hạn. Việc điều khiển hệ thống được mô hình hóa thành một quá trình quyết định Markov, trong đó không giả định BS có đầy đủ thông tin tiên nghiệm, đồng thời phải xử lý không gian trạng thái và hành động có kích thước lớn. Trước hết, để giải quyết bài toán điều khiển truy nhập khi giả định có thông tin nhân quả về trạng thái pin và kênh, chúng tôi đề xuất một thuật toán lập lịch tối đa hóa tổng tốc độ truyền đường lên, dựa trên học tăng cường (RL) được tăng cường bằng mạng Q sâu (DQN). Tiếp theo, đối với bài toán dự đoán pin, khi cố định chính sách truy nhập theo vòng tròn, chúng tôi xây dựng một thuật toán dựa trên RL để tối thiểu hóa tổn thất (sai số) dự đoán mà không cần biết mô hình nguồn năng lượng hay quá trình năng lượng đến. Cuối cùng, chúng tôi nghiên cứu bài toán kết hợp điều khiển truy nhập và dự đoán pin, đồng thời đề xuất một mạng RL hai tầng để vừa tối đa hóa tổng tốc độ vừa tối thiểu hóa tổn thất dự đoán: tầng thứ nhất dự đoán pin, tầng thứ hai sinh chính sách truy nhập dựa trên đầu ra của tầng thứ nhất. Kết quả thực nghiệm cho thấy ba thuật toán RL đề xuất đạt hiệu năng tốt hơn các phương pháp chuẩn so sánh hiện có.
+
+\medskip\noindent Từ khóa—Internet vạn vật, thu hoạch năng lượng, học tăng cường, điều khiển truy nhập, dự đoán pin.
+\par\endgroup
+\footnotetext{Một phần công trình này đã được chấp nhận tại IEEE GLOBECOM, Abu Dhabi, UAE, năm 2018. Công trình được hỗ trợ một phần bởi NSFC-61629101; NSF với các tài trợ DMS-1622433, AST-1547436, ECCS-1659025; và Quỹ Nghiên cứu Cơ bản Thâm Quyến với các tài trợ KQTD2015033114415450 và ZDSYS201707251409055.}
+\footnotetext{M. Chu và X. Liao thuộc Khoa Kỹ thuật Thông tin và Truyền thông, Đại học Giao thông Tây An, Tây An 710049, Trung Quốc (e-mail: cmcc\_1989414@stu.xjtu.edu.cn, yeplos@mail.xjtu.edu.cn). H. Li thuộc Viện Nghiên cứu Dữ liệu lớn Thâm Quyến, Trung Quốc (e-mail: hangdavidli@163.com). S. Cui thuộc Viện Nghiên cứu Dữ liệu lớn Thâm Quyến và Trường Khoa học và Kỹ thuật, Đại học Trung văn Hồng Kông, Thâm Quyến, Trung Quốc; đồng thời thuộc Khoa Kỹ thuật Điện và Máy tính, Đại học California, Davis, CA 95616 (e-mail: sgcui@ucdavis.edu). Tác giả liên hệ: S. Cui. Bản gốc: arXiv:1805.05929v2 [eess.SP], 21/9/2018.}
+
+\section{Giới thiệu}
+Internet vạn vật (IoT) có nhu cầu cấp thiết về khả năng hoạt động lâu dài hoặc tự duy trì để hỗ trợ nhiều ứng dụng khác nhau [1], [2]. Trong những năm gần đây, thu hoạch năng lượng (EH) được nhìn nhận là một kỹ thuật mới nổi có thể làm tăng đáng kể tuổi thọ mạng và góp phần giảm phát thải khí nhà kính trong các ứng dụng không dây nói chung [3]–[5]. Xu hướng công nghệ này mang lại một giải pháp năng lượng đầy hứa hẹn cho các ứng dụng IoT [6], [7]. Vì vậy, EH đang được nghiên cứu tích cực nhằm hỗ trợ các hệ thống IoT tương lai, truyền thông giữa thiết bị (D2D), mạng cảm biến không dây và mạng tế bào thế hệ tiếp theo [8], [9]. Về bản chất, lượng năng lượng thu hoạch có thể khó dự đoán do tính ngẫu nhiên của các nguồn năng lượng: năng lượng đến vào những thời điểm ngẫu nhiên và với lượng bất kỳ, đặt ra thách thức lớn cho các nhà nghiên cứu [5], [10]. Do đó, cách xử lý sự biến động của năng lượng thu hoạch được sẽ là một vấn đề thiết kế then chốt trong hệ thống truyền thông không dây dựa trên EH.
+
+\subsection{Các công trình liên quan và động lực nghiên cứu}
+Nhìn chung, các nghiên cứu liên quan đến hệ thống EH có thể chia thành hai nhóm theo mức độ sẵn có của thông tin về năng lượng đến. Nhóm thứ nhất gồm các phương pháp ngoại tuyến, đòi hỏi biết đầy đủ thông tin phi nhân quả về hệ thống ngẫu nhiên đang xét; chúng thường được dùng để xác định cận trên hiệu năng [11]–[13]. Cụ thể, [12] nghiên cứu phân bổ tài nguyên đường lên tối ưu trong kịch bản hai người dùng EH trước tiên thu hoạch năng lượng từ tín hiệu không dây, sau đó hợp tác gửi thông tin đến điểm truy nhập. Lập lịch gói tối ưu trên các kênh đa truy nhập cũng được nghiên cứu trong [13], với mục tiêu tối thiểu hóa thời gian để toàn bộ gói tin của cả hai người dùng được chuyển đến đích.
+
+Nhóm thứ hai gồm các phương pháp trực tuyến [14]–[16]. Các tác giả trong [14] nghiên cứu một hệ thống không dây đa truy nhập với các bộ phát EH, và mô hình hóa bài toán truy nhập thành quá trình quyết định Markov quan sát một phần (POMDP). Trong [15], chính sách điều khiển công suất tối ưu cho các nút EH trong một hệ thống đa truy nhập được xem xét; một mô hình hồ chứa được xây dựng để biểu diễn động học của quá trình EH. Với các phương pháp này, các bộ phát phải biết một số thông tin thống kê về hệ thống động [16]. Trong nhiều ứng dụng thực tế, có thể không có đầy đủ thông tin phi nhân quả, thậm chí cả thông tin thống kê về động học hệ thống, bao gồm kênh và năng lượng, đặc biệt khi các quá trình EH không dừng hoặc các nguồn có phân bố chưa biết. Ví dụ, trong mạng không dây có các nút EH năng lượng mặt trời phân bố ngẫu nhiên trên một khu vực địa lý, đặc tính năng lượng thu hoạch tại mỗi nút phụ thuộc vị trí của nút và thay đổi không dừng theo thời gian [17]. Khi đó, rất khó thu được thông tin tiên nghiệm về động học của các nguồn năng lượng.
+
+Trước các vấn đề trên, phương pháp không dựa trên mô hình và dựa trên học trở nên hấp dẫn hơn, bởi yêu cầu về thông tin tiên nghiệm được nới lỏng đáng kể hoặc loại bỏ hoàn toàn [18]. Trong các phương pháp này, tác tử học có thể thu nhận một số thông tin thống kê về môi trường chưa biết thông qua tương tác [11]. Truyền thông điểm-điểm với bộ phát EH đã được nghiên cứu trong [19], [20]. Cụ thể, [19] giới thiệu một cách tiếp cận lý thuyết học dựa trên Q-learning, trong đó bộ phát đưa ra quyết định nhị phân, truyền hoặc không truyền, ở mỗi khe thời gian nhằm tối đa hóa tổng lượng dữ liệu truyền. Trong [20], các tác giả nghiên cứu chính sách phân bổ công suất phát để tối đa hóa thông lượng bằng học tăng cường (RL) với xấp xỉ hàm tuyến tính. Thuật toán RL trạng thái–hành động–phần thưởng–trạng thái–hành động (SARSA) được kết hợp với xấp xỉ hàm phi tuyến trong [20], cho phép sử dụng các giá trị năng lượng đến và kênh thuộc miền liên tục; nhờ đó hiệu năng của kịch bản EH điểm-điểm được cải thiện. Tuy nhiên, xấp xỉ hàm phi tuyến không bảo đảm hiệu năng về mặt lý thuyết và có thể gây quá trình học không ổn định, như trong [21].
+
+Do tính mở của các hệ thống không dây, việc nghiên cứu hệ thống nhiều người dùng là rất cần thiết. Dù vậy, phần lớn các công trình hiện có chưa đưa ra được cách tiếp cận dựa trên học ổn định và hiệu quả cho điều khiển truy nhập đa người dùng, nhất là khi không gian trạng thái và hành động lớn. May mắn thay, kỹ thuật mạng Q sâu (DQN) được đề xuất gần đây [22] đã sử dụng thành công mạng nơ-ron sâu làm bộ xấp xỉ hàm trong thuật toán Q-learning xử lý không gian trạng thái lớn [23]. DQN có hai thay đổi chính để mở rộng Q-learning: mạng được huấn luyện bằng các lô nhỏ lấy từ bộ đệm phát lại nhằm giảm tương quan giữa các mẫu; một mạng Q mục tiêu được sử dụng để cập nhật lặp các trọng số mạng nơ-ron [24].
+
+Các chiến lược điều khiển truy nhập không dây cho nút EH thường hướng đến tận dụng tối đa năng lượng và duy trì tuổi thọ vô hạn. Tuy nhiên, tính bất định của năng lượng môi trường đặt ra thách thức mới cho hoạt động bền vững liên tục [25]. Vì vậy, dự đoán mức pin trong các hệ thống EH cũng đáng được nghiên cứu, bởi độ chính xác dự đoán cao có thể có lợi cho hiệu năng truyền thông. Chẳng hạn, [26] đề xuất thuật toán dự đoán năng lượng mặt trời mới sử dụng Q-learning dựa trên thuật toán trung bình trượt có xét điều kiện thời tiết (WCMA). Tuy nhiên, thuật toán này bị giới hạn ở một loại nguồn năng lượng và có độ phức tạp tính toán cao. Trong [27], một mô hình dự đoán năng lượng trực tuyến cho mạng cảm biến không dây EH đa nguồn được đề xuất, tận dụng các quan sát quá khứ để dự báo năng lượng khả dụng trong tương lai. Dẫu vậy, mô hình này đòi hỏi biết trước động học EH. Mặt khác, thay vì nghiên cứu riêng rẽ điều khiển truy nhập và dự đoán pin trong ứng dụng IoT dựa trên EH, việc thiết kế một cơ chế kết hợp, đưa kết quả dự đoán năng lượng vào thiết kế điều khiển truy nhập, có ý nghĩa lớn và có thể cải thiện hiệu năng toàn hệ thống. Đây là trọng tâm của bài báo.
+
+\subsection{Đóng góp của chúng tôi}
+Để giải quyết các vấn đề trên, chúng tôi xét một hệ thống không dây đường lên với $N$ UE có khả năng EH và một BS; BS chỉ có thể sử dụng một số thông tin nhân quả về động học hệ thống. Trước hết, chúng tôi áp dụng DQN dựa trên bộ nhớ dài-ngắn hạn (LSTM) để thiết kế điều khiển truy nhập đường lên cho UE. Tiếp theo, khi cố định chính sách truy nhập theo vòng tròn, chúng tôi xây dựng cơ chế dự đoán pin bằng mạng nơ-ron LSTM sâu để tối thiểu hóa tổn thất dự đoán. Hơn nữa, chúng tôi đồng thời xem xét điều khiển truy nhập và dự đoán pin bằng mạng nơ-ron LSTM hai tầng được tăng cường bằng DQN. Các đóng góp chính được tóm tắt như sau:
+\begin{itemize}
+\item Xét kịch bản truyền đường lên có nhiều UE EH và số kênh truy nhập hạn chế, không giả định có thông tin phi nhân quả hay thông tin thống kê về động học hệ thống, bao gồm trạng thái kênh và năng lượng đến.
+\item Khi BS chỉ biết trạng thái pin và kênh của người dùng ở khe hiện tại, đề xuất thuật toán LSTM-DQN để điều khiển truy nhập đường lên, nhằm tối đa hóa kỳ vọng tổng dữ liệu truyền có chiết khấu trong dài hạn. Khác với các bài toán truy nhập truyền thống thường tối đa hóa tổng tốc độ tức thời [14], mục tiêu của chúng tôi là truyền ổn định và cân bằng hơn trong một khoảng thời gian dài.
+\item Cố định chính sách truy nhập theo vòng tròn và giả định các người dùng được lập lịch nhúng trạng thái pin thực vào dữ liệu truyền, đề xuất cơ chế dự đoán pin bằng mạng LSTM sâu để tối thiểu hóa tổn thất dự đoán, được xác định từ chênh lệch giữa trạng thái pin dự đoán và thực của tập UE được chọn.
+\item Xây dựng giải pháp kết hợp điều khiển truy nhập và dự đoán pin bằng mạng LSTM-DQN hai tầng. Tầng mạng LSTM thứ nhất sinh mức pin dự đoán; tầng thứ hai dùng các giá trị này cùng thông tin kênh để sinh chính sách truy nhập. Mạng hai tầng được huấn luyện chung với mục tiêu đồng thời tối đa hóa tổng tốc độ có chiết khấu dài hạn và tối thiểu hóa tổn thất dự đoán có chiết khấu của một phần người dùng.
+\item Thiết kế các thuật toán có xét nhiều yếu tố thực tế, không cần những giả định quá mạnh. Cụ thể, BS không có thông tin tiên nghiệm về phân bố năng lượng đến của UE. Chỉ các người dùng được lập lịch mới nhúng thông tin trạng thái pin thực vào dữ liệu truyền, giúp giảm đáng kể chi phí báo hiệu.
+\item Mô phỏng rộng rãi trong các kịch bản khác nhau cho thấy ba thuật toán đề xuất đạt hiệu quả và hiệu năng mạng tốt hơn đáng kể so với nhiều phương pháp cơ sở.
+\end{itemize}
+Phần còn lại của bài báo được tổ chức như sau. Mục II giới thiệu mô hình hệ thống, các giả định cơ bản và kiến thức nền về Q-learning sâu và mạng LSTM. Mục III trình bày phát biểu bài toán điều khiển truy nhập và thuật toán học LSTM-DQN. Mục IV nghiên cứu dự đoán pin. Mục V giới thiệu bài toán thiết kế kết hợp và lời giải. Mục VI cung cấp kết quả mô phỏng; cuối cùng là kết luận ở Mục VII.
+
+\textit{Ký hiệu:} $s$ và $S_t$ lần lượt là trạng thái và trạng thái ở khe thời gian $t$; $a$ và $A_t$ lần lượt là hành động và hành động ở khe $t$; $R_t$ là phần thưởng ở khe $t$; $\min\{m,n\}$ là phép lấy giá trị nhỏ nhất; $\mathbb E_\pi[\cdot]$ là kỳ vọng khi tác tử tuân theo chính sách $\pi$; $\log(\cdot)$ là $\log_2(\cdot)$; $|\cdot|$ là định thức hoặc lực lượng của tập hợp tùy ngữ cảnh; $\|\cdot\|$ là chuẩn $l_2$; $\nabla$ là toán tử đạo hàm bậc nhất; $\mathbb R^{M\times N}$ là không gian ma trận thực kích thước $M\times N$.
+
+\section{Mô hình hệ thống và kiến thức nền}
+\fig{01}{Mô hình hệ thống: $N$ người dùng EH với pin dung lượng hữu hạn và $K$ kênh truy nhập trực giao.}{fig:system}
+\subsection{Mô hình hệ thống}
+Chúng tôi xét hệ thống không dây đường lên gồm $N$ UE có khả năng EH và một BS như Hình~\ref{fig:system}. Hệ thống hoạt động theo các khe thời gian (TS) có độ dài bằng nhau, được chuẩn hóa bằng một. BS có thể chọn $K$ trong số $N$ UE để truy nhập đường lên; $K$ cũng có thể xem là số kênh trực giao khả dụng. Tập toàn bộ UE và tập con được chọn ở khe $t$ lần lượt ký hiệu là $\mathcal N$ và $\mathcal K_t$, với $|\mathcal K_t|=K$. Độ lợi công suất kênh giữa UE $i$ và BS ở khe $t$ là $H_{it}$; tập các độ lợi kênh tại khe $t$ là $H_t=\{H_{1t},\ldots,H_{Nt}\}$. Giả định BS có thể thu được thông tin trạng thái kênh tức thời (độ lợi công suất kênh) ở đầu mỗi khe. Trạng thái kênh không đổi trong một khe nhưng có thể thay đổi giữa các khe [11]. Các UE luôn có dữ liệu để truyền đường lên trong mỗi khe. BS có vị trí cố định, còn UE di chuyển ngẫu nhiên giữa các khe và giữ nguyên vị trí trong từng khe.
+
+Giả định mọi UE không có nguồn điện khác và chỉ dùng năng lượng thu hoạch từ môi trường xung quanh qua các nguồn tái tạo như gió, mặt trời hoặc thủy năng. Nhiều quá trình năng lượng đến từ các nguồn này có tính Markov [26]–[28], nhưng bài báo không bắt buộc điều kiện đó. Trạng thái pin được lượng tử hóa để thuận tiện phân tích [14]. Dung lượng pin bằng $C$ và giống nhau cho mọi UE. Dùng $E_{it}\in\mathbb R$ và $B_{it}\in\{0,\ldots,C\}$ lần lượt biểu thị lượng năng lượng thu hoạch và trạng thái pin của UE $i$ tại đầu khe $t$. Đặt $B_t=\{B_{1t},\ldots,B_{Nt}\}$ là tập trạng thái pin hiện tại của mọi UE. Công suất phát của mỗi UE được chọn cố định bằng $P$ [14], [19]. Năng lượng $E_{it}$ thu hoạch trong khe $t$ được lưu vào pin và có thể dùng để truyền ở khe $t+1$. Pin sạc được giả định lý tưởng, không mất năng lượng khi nạp hoặc xả, và truyền dữ liệu là nguồn tiêu thụ năng lượng duy nhất của UE. Khi pin đầy, năng lượng thu hoạch dư bị loại bỏ. Giả định công suất kích hoạt mạch EH là không đáng kể so với công suất truyền tín hiệu [5], [29], [30], vì trong thực tế công suất xử lý để kích hoạt mạch EH thường rất nhỏ. Ví dụ, theo [31], công suất tiêu thụ khi truyền lớn khoảng 23 lần công suất kích hoạt mạch EH.
+
+Dùng chỉ thị nhị phân $I_{it}\in\{0,1\}$ mô tả chính sách truy nhập: nếu UE $i$ được lập lịch truy nhập ở khe $t$ ($i\in\mathcal K_t$) thì $I_{it}=1$; ngược lại bằng 0. Một chỉ thị khác, $z_{it}\in\{0,1\}$, biểu diễn trạng thái truyền: khi $P\le B_{it}$, $z_{it}=1$ và có thể truyền thành công; ngược lại $z_{it}=0$, UE không thể truyền đến BS và lần truyền ở khe đó thất bại. Do đó, diễn biến pin của UE $i\in\mathcal N$ qua các khe được mô tả bởi
+\begin{equation}z_{it}I_{it}P\le B_{it},\tag{1}\end{equation}
+\begin{equation}B_{i(t+1)}=\min\{C,B_{it}+E_{it}-z_{it}I_{it}P\}.\tag{2}\end{equation}
+
+\subsection{Kiến thức nền: Q-learning sâu và LSTM}
+Trong tiểu mục này, chúng tôi giới thiệu ngắn gọn mạng RL dùng để giải bài toán điều khiển truy nhập và dự đoán pin. Ý nghĩa vật lý cụ thể của các ký hiệu sẽ được trình bày sau. RL được phát triển trên mô hình quá trình quyết định Markov (MDP), gồm không gian trạng thái rời rạc $\mathcal S$, không gian hành động $\mathcal A$, hàm phần thưởng tức thời $r:\mathcal S\times\mathcal A\to\mathbb R$, và tập xác suất chuyển $\mathcal P$, trong đó $p(s',r|s,a)\in\mathcal P$ thỏa mãn tính Markov:
+\[p(s',r|s,a)=\Pr\{S_{t+1}=s',R_t=r\mid S_t=s,A_t=a\},\]
+với $S_t,A_t,R_t$ lần lượt là trạng thái, hành động và phần thưởng ở khe $t$.
+
+Bài báo xét kịch bản đường lên nhiều người dùng. Khi dùng MDP để mô hình hóa, số trạng thái hệ thống rất lớn do mỗi trạng thái chứa độ lợi kênh và mức pin của từng UE; không gian hành động tương ứng cũng lớn vì phụ thuộc số UE.
+
+Trên mô hình MDP, mục tiêu chung của tác tử RL là tìm một chính sách tốt, tức ánh xạ từ không gian trạng thái sang không gian hành động, ký hiệu $\pi:\mathcal S\to\mathcal A$. Trong bài báo, tác tử RL là BS; mục tiêu là tối đa hóa phần thưởng hoặc tối thiểu hóa tổn thất trong dài hạn bằng chính sách tối ưu. Tổng phần thưởng có chiết khấu kể từ khe $t$ là
+\begin{equation}R_t^\gamma=\sum_{k=t}^{\infty}\gamma^{k-t}R_{k+1},\tag{3}\end{equation}
+trong đó $\gamma\in(0,1)$ là hệ số chiết khấu.
+
+Với mạng RL điển hình, hàm giá trị trạng thái và hàm giá trị hành động giữ vai trò quan trọng trong giải MDP, được định nghĩa là
+\begin{equation}\begin{split}V_\pi(s)&=\mathbb E_\pi[R_t^\gamma\mid S_t=s]\\&=\mathbb E_\pi\!\left[\sum_{k=t}^{\infty}\gamma^{k-t}R_{k+1}\mid S_t=s\right],\end{split}\tag{4}\end{equation}
+\begin{equation}\begin{split}Q_\pi(s,a)&=\mathbb E_\pi[R_t^\gamma\mid S_t=s,A_t=a]\\&=\mathbb E_\pi\!\left[\sum_{k=t}^{\infty}\gamma^{k-t}R_{k+1}\mid S_t=s,A_t=a\right].\end{split}\tag{5}\end{equation}
+Ở đây $\mathbb E_\pi[\cdot]$ là kỳ vọng khi tác tử tuân theo chính sách $\pi$ [32].
+
+Chính sách tối ưu $\pi^*$ tối đa hóa (4) tại mọi trạng thái. Từ (4), (5), có $V_{\pi^*}(s)=\max_{a'\in\mathcal A}Q_{\pi^*}(s,a')$. Hàm giá trị hành động tương ứng là $Q_{\pi^*}(s,a)$. Một tính chất cơ bản là các hàm giá trị có thể được tính đệ quy bằng phương trình Bellman. Dạng tổng quát của phương trình tối ưu Bellman cho hàm giá trị hành động là
+\begin{equation}\begin{split}Q_{\pi^*}(s,a)&=\mathbb E\!\left[R_{t+1}+\gamma\max_{a'}Q_{\pi^*}(S_{t+1},a')\right.\\&\hspace{5em}\left.\mid S_t=s,A_t=a\right]\\&=\sum_{s'}p(s',r|s,a)\left[r(s,a,s')\right.\\&\hspace{5em}\left.+\gamma\max_{a'}Q_{\pi^*}(s',a')\right],\end{split}\tag{6}\end{equation}
+trong đó $r(s,a,s')=\mathbb E[R_{t+1}\mid S_t=s,A_t=a,S_{t+1}=s']$ là kỳ vọng phần thưởng tiếp theo khi biết trạng thái hiện tại $s$, hành động $a$ và trạng thái tiếp theo $s'$ [32].
+
+Trong hệ thống có không gian trạng thái và hành động lớn, việc lưu mọi giá trị Q, tức giá trị của (5) cho mọi cặp trạng thái–hành động, thường không khả thi. Xấp xỉ hàm phi tuyến để học $Q_\pi(s,a)$ (Q-learning) là một cách tiếp cận phổ biến [20]. Tuy nhiên, cách này thường không có bảo đảm lý thuyết và tạo ra diễn biến không ổn định trong nhiều ứng dụng. DQN được đề xuất gần đây [22] đã sử dụng thành công mạng nơ-ron sâu để xấp xỉ hàm trong Q-learning trên không gian trạng thái lớn. Trong công trình này, DQN được dùng để xấp xỉ hàm giá trị hành động cho mọi cặp trạng thái–hành động.
+
+\fig{02}{Một đơn vị LSTM. Các nhãn chỉ trạng thái ô, trạng thái ẩn, đầu vào và đầu ra; các cổng lần lượt là cổng quên, cổng vào, cổng ô và cổng ra.}{fig:lstm}
+Cụ thể, chúng tôi xây dựng DQN dựa trên bộ nhớ dài-ngắn hạn (LSTM), một mạng nơ-ron hồi quy đặc biệt có thể liên kết và nhận biết các mẫu tương quan dài hạn giữa trạng thái đầu vào và đầu ra. Mạng LSTM có thể được xem như nhiều bản sao của các khối nhớ (đơn vị LSTM), mỗi khối truyền thông điệp đến khối kế tiếp như Hình~\ref{fig:lstm}. Mỗi đơn vị có bốn cổng điều khiển luồng thông tin. Với đầu vào ở bước hiện tại $t$ và trạng thái ẩn ở bước $t-1$, trước hết đơn vị quyết định thông tin nào cần loại bỏ bằng cách nhân đầu ra cổng quên với trạng thái ô từ $t-1$. Trạng thái ô chạy xuyên suốt các đơn vị trong mạng LSTM. Tiếp đó, cổng vào và cổng ô quyết định thông tin mới nào được lưu vào trạng thái ô. Cuối cùng, trạng thái ẩn được cập nhật từ trạng thái ô mới và đầu ra của cổng ra.
+
+\subsection{Chỉ tiêu hiệu năng}
+Bài báo sử dụng hai chỉ tiêu chính để đánh giá hiệu năng toàn mạng. Chỉ tiêu thứ nhất là tổng tốc độ của mọi liên kết đường lên đến BS. Tại khe $t$, tổng tốc độ đường lên tại BS là
+\begin{equation}\mathcal R_t=\sum_{i\in\mathcal K_t}z_{it}F\log\!\left(1+\frac{PH_{it}}{\sigma^2}\right),\tag{7}\end{equation}
+trong đó $F$ là băng thông phổ và $\sigma^2$ là công suất nhiễu [33].
+
+Chỉ tiêu thứ hai là tổn thất dự đoán, thể hiện độ sai khác giữa trạng thái pin dự đoán và trạng thái pin thực. Trong thiết kế dự đoán pin, BS không biết đầy đủ $B_t$, tức trạng thái pin ở mỗi khe, để ra quyết định. Để tránh chi phí báo hiệu lớn do báo cáo trạng thái pin ở mọi khe, chỉ những UE được chọn mới gửi trạng thái pin thực cùng dữ liệu đến BS. Vì vậy, tổn thất dự đoán tức thời chỉ liên quan đến tập UE được chọn. Tuy nhiên, do thuật toán RL khám phá mọi UE, về dài hạn mọi UE đều được xét. Tổn thất dự đoán tức thời $P_{\rm loss}(t)$ là
+\begin{equation}P_{\rm loss}(t)=\sqrt{\sum_{i\in\mathcal K_t}|B_{it}-b_{it}|^2},\tag{8}\end{equation}
+trong đó $b_{it}$ và $B_{it}$ lần lượt là trạng thái pin dự đoán và thực của UE $i$ tại khe $t$.
+
+\section{Điều khiển truy nhập bằng RL}
+Trong mục này, chúng tôi xét bài toán điều khiển truy nhập ở Hình~\ref{fig:system}. Giả định BS và UE hợp tác để BS thu được độ lợi kênh và trạng thái pin hiện tại của UE [11]. Hệ thống hoạt động như sau. Khi bắt đầu khe mới, BS dùng trạng thái pin và thông tin kênh hiện tại để tính chính sách lập lịch bằng mạng RL, sau đó quảng bá chính sách đến mọi UE. Các UE được chọn truyền dữ liệu đến BS với công suất $P$; các UE còn lại ở trạng thái nhàn rỗi. Mọi UE thực hiện chuyển đổi năng lượng và lưu vào pin để sử dụng sau. Quy trình lặp lại ở khe tiếp theo.
+
+\subsection{Phát biểu bài toán}
+BS cần tìm chính sách truy nhập tốt nhằm tối đa hóa kỳ vọng tổng tốc độ đường lên trong dài hạn. Ở khe $t$, trạng thái $S_t$ gồm thông tin kênh hiện tại $H_t=\{H_{1t},\ldots,H_{Nt}\}$ và trạng thái pin UE hiện tại $B_t=\{B_{1t},\ldots,B_{Nt}\}$, tức $S_t=\{H_t,B_t\}$. Không gian hành động $\mathcal A$ chứa mọi cách chọn UE, tức $\mathcal K_t\in\mathcal A$, $|\mathcal K_t|=K$ và $\sum_{i=1}^{N}I_{it}=K$. Tín hiệu phần thưởng $R_t$ là tổng tốc độ nhận tại BS khi thực hiện hành động $A_t$ ở trạng thái $S_t$. $R_t$ được mô tả bởi (7), và tổng tốc độ (phần thưởng) có chiết khấu là
+\begin{equation}\begin{split}R_t^\gamma&=\sum_{k=t}^{\infty}\gamma^{k-t}R_{k+1}\\&=\sum_{k=t}^{\infty}\gamma^{k-t}\sum_{i\in\mathcal K_{k+1}}z_{i(k+1)}F\\&\hspace{4em}\cdot\log\!\left(1+\frac{PH_{i(k+1)}}{\sigma^2}\right).\end{split}\tag{9}\end{equation}
+Mục tiêu học là tối đa hóa kỳ vọng phần thưởng tích lũy có chiết khấu khi tuân theo chính sách $\pi$ từ trạng thái ban đầu:
+\begin{equation}J_1(\pi)=\mathbb E(R_t^\gamma\mid\pi).\tag{10}\end{equation}
+Bài toán tối ưu điều khiển truy nhập được viết thành
+\begin{align}\max_\pi\quad&J_1(\pi)\tag{11a}\\\text{với điều kiện}\quad&\text{(1) và (2)},\tag{11b}\\&\sum_{i=1}^{N}I_{it}=K.\tag{11c}\end{align}
+
+\subsection{Mạng điều khiển truy nhập dựa trên LSTM-DQN}
+\fig{03}{Mạng điều khiển truy nhập dựa trên LSTM $\varphi_A(\theta_a)$. Các khối chính là tầng mạng LSTM và tầng kết nối đầy đủ.}{fig:access}
+Tiểu mục này trình bày khung học và thuật toán điều khiển truy nhập đường lên để giải (11). Hình~\ref{fig:access} minh họa kiến trúc LSTM-DQN đề xuất. Bộ điều khiển tập trung tại BS nhận thông tin trạng thái $s$ ở đầu mỗi khe. Với đầu vào $s$, tầng LSTM xuất các giá trị Q xấp xỉ theo lô nhỏ $Q_{\rm minibatch}(s,a)\in\mathbb R^{\mathrm{batchsize}\times L}$, trong đó $L$ là kích thước không gian hành động và $a\in\mathcal A$. Sau đó, tầng kết nối đầy đủ điều chỉnh kích thước véc-tơ Q cho phù hợp không gian hành động, tức $Q(s,a)\in\mathbb R^{1\times L}$. Ký hiệu $\varphi_A(\theta_a)$ là mạng trong Hình~\ref{fig:access}, có đầu vào $s$ và đầu ra $Q(s,a)$. $\theta_a$ là tập trọng số mạng, gồm các tham số tầng LSTM $\{w_1,\ldots,w_n\}$ và tham số tầng kết nối đầy đủ $w_f$, với $n$ là số đơn vị LSTM.
+
+Ở khe học $t$, $Q(S_t,a)$ được ước lượng bằng $\varphi_A(\theta_a)$. Khi biết $S_t$ và $Q(S_t,a)$, BS chọn $A_t$ làm cực đại $Q(S_t,A_t)$; nếu ước lượng Q hoàn hảo thì chính sách tham lam là tối ưu. Tuy nhiên, khi ước lượng chưa đủ chính xác, chính sách tham lam chưa tối ưu. Để cải thiện ước lượng, BS phải cân bằng khám phá các hành động mới và khai thác các hành động đã biết. Khi khai thác, BS dùng chính sách tham lam; khi khám phá, BS chọn ngẫu nhiên để tìm chính sách tốt hơn. Cân bằng này được thực hiện bằng phương pháp chọn hành động $\epsilon$-tham lam [34] (Thuật toán 1): mỗi khe, chọn hành động ngẫu nhiên với xác suất $\epsilon$ hoặc tuân theo chính sách tham lam với xác suất $1-\epsilon$, trong đó $0<\epsilon<1$.
+
+Sau khi thực hiện $A_t$, BS nhận phần thưởng $R_t$ và hệ thống chuyển sang trạng thái mới. Chúng tôi dùng phát lại kinh nghiệm để lưu kinh nghiệm mỗi khe dưới dạng bộ $e_t=(S_t,A_t,R_t,S_{t+1})$ vào tập $\mathcal D=\{e_1,\ldots,e_t\}$. Dung lượng bộ nhớ phát lại được đặt bằng $L$, tức lưu được $L$ bộ kinh nghiệm. $e_t$ được sinh theo chính sách $\pi(a|s)$. Thay vì cập nhật $\theta_a$ theo chuyển tiếp hiện tại, mỗi khe lấy ngẫu nhiên bộ $(\tilde s,\tilde a,\tilde r,\hat s)$ từ $\mathcal D$. Cách cập nhật này tránh các vấn đề do tương quan mạnh giữa các chuyển tiếp trong cùng một lượt [22]. Hàm giá trị xấp xỉ được tham số hóa thành $Q(s,a;\theta_a)$ bằng mạng trong Hình~\ref{fig:access}. Với các chuyển tiếp lấy mẫu, $y_t=\tilde r+\gamma\max_{\hat a}Q(\hat s,\hat a;\theta_a^-)$ là giá trị Q mục tiêu, với trọng số $\theta_a^-$ từ lần lặp trước. Hàm tổn thất cần tối thiểu hóa là
+\begin{equation}L_t(\theta_a)=\big(y_t-Q(\tilde s,\tilde a;\theta_a)\big)^2.\tag{12}\end{equation}
+Lấy đạo hàm theo trọng số, ta thu được gradient
+\begin{equation}\begin{split}\nabla_{\theta_a}L_t(\theta_a)=\Big(&\tilde r+\gamma\max_{\hat a}Q(\hat s,\hat a;\theta_a^-)\\&-Q(\tilde s,\tilde a;\theta_a)\Big)\nabla_{\theta_a}Q(\tilde s,\tilde a;\theta_a),\end{split}\tag{13}\end{equation}
+trong đó $\nabla_{\theta_a}f(\cdot)$ là véc-tơ gradient của $f$ theo $\theta_a$. Áp dụng quy trình hạ gradient ngẫu nhiên [22], thuật toán tổng thể được tóm tắt trong Thuật toán 1.
+
+\begin{algorithmvn}{1}{Điều khiển truy nhập dựa trên LSTM-DQN}
+\item Khởi tạo bộ nhớ kinh nghiệm $\mathcal D$.
+\item Khởi tạo mạng sinh hành động $\varphi_A$ với trọng số ngẫu nhiên $\theta_a$.
+\item Khởi tạo tổng số lượt $E_p$.
+\item Khởi tạo môi trường và nhận quan sát ban đầu $S_1$.
+\item \textbf{Với} $t=1,\ldots,\infty$ \textbf{thực hiện:}
+\item \quad\textbf{Nếu} $\mathrm{random}()\le\epsilon$:
+\item \qquad Chọn hành động ngẫu nhiên $A_t\in\mathcal A$.
+\item \quad\textbf{Ngược lại:}
+\item \qquad Dùng $\varphi_A$ tính $Q(S_t,a)$ cho mọi $a\in\mathcal A$.
+\item \qquad Chọn $A_t=\arg\max_{a\in\mathcal A}Q(S_t,a)$.
+\item \quad\textbf{Kết thúc nếu.}
+\item \quad Thực hiện $A_t$, quan sát $R_t$ và trạng thái mới $S_{t+1}$.
+\item \quad Lưu $(S_t,A_t,R_t,S_{t+1})$ vào $\mathcal D$.
+\item \quad Lấy lô nhỏ ngẫu nhiên các chuyển tiếp $(\tilde s,\tilde a,\tilde r,\hat s)$ từ $\mathcal D$.
+\item \quad Đặt $y_t=\tilde r$ nếu $t+1$ là bước kết thúc lượt ($t+1=E_p$); nếu không, đặt $y_t=\tilde r+\gamma\max_{\hat a}Q(\hat s,\hat a;\theta_a^-)$.
+\item \quad Thực hiện một bước hạ gradient ngẫu nhiên trên $L_t(\theta_a)=(y_t-Q(\tilde s,\tilde a;\theta_a))^2$ để cập nhật $\theta_a$ theo (13).
+\item \textbf{Kết thúc vòng lặp.}
+\end{algorithmvn}
+
+\section{Dự đoán pin bằng RL}
+Trong mạng EH không dây, việc duy trì trung hòa năng lượng, tức năng lượng tiêu thụ bằng năng lượng thu hoạch và hoạt động liên tục, là quan trọng. Một chính sách trung hòa năng lượng hiệu quả có thể được hỗ trợ bởi dự đoán chính xác năng lượng thu hoạch trong tương lai. Ở mục này, chúng tôi sử dụng lại phương pháp LSTM tương tự mục trước để dự đoán trạng thái pin UE. Thiết kế không cần biết mô hình năng lượng của UE vì hoàn toàn dựa trên dữ liệu.
+
+\subsection{Phát biểu bài toán}
+Với hệ thống EH trong Hình~\ref{fig:system}, giả định chính sách truy nhập cố định là lập lịch vòng tròn, một chính sách phổ biến [14]. Ở đầu mỗi khe $t$, bộ dự đoán LSTM xuất trạng thái pin dự đoán $b_{it}$, $i\in\mathcal N$. BS lập lịch truyền theo vòng tròn và quảng bá lịch đến mọi UE. Sau khi nhận lịch, các UE được chọn truyền dữ liệu đến BS, kèm trạng thái pin thực hiện tại $B_{it}$, $i\in\mathcal K_t$ [14]. Chênh lệch giữa trạng thái pin dự đoán và thực trong tập UE được chọn là chỉ tiêu đánh giá bộ dự đoán, như (8).
+
+BS được trang bị bộ nhớ có cửa sổ lịch sử dài $W$ để lưu lượng thông tin quá khứ giới hạn. Tại khe $t$, trạng thái gồm ba phần: lịch sử lập lịch truy nhập $X_t=\{I_{ij}\}\in\mathbb R^{N\times W}$, với $i\in\mathcal N$ và $j\in[t-W+1,t]$; lịch sử trạng thái pin dự đoán $M_t=\{b_{ij}\}\in\mathbb R^{N\times W}$, với cùng miền $i,j$; và lịch sử trạng thái pin thực của UE được chọn $G_t=\{B_{ij}\}\in\mathbb R^{K\times W}$, với $i\in\mathcal K_j$ và $j\in[t-W+1,t]$.
+
+Ký hiệu trạng thái hệ thống là $S_t=\{X_t,M_t,G_t\}$, kết quả dự đoán pin là $b_t=[b_{1t},\ldots,b_{Nt}]$, còn gọi là giá trị dự đoán $\hat v(S_t)=b_t$. Véc-tơ trạng thái pin dự đoán của UE được chọn là $\hat v_s(S_t)$ với các phần tử $\{b_{it}\}_{i\in\mathcal K_t}$; véc-tơ trạng thái pin thực nhận được là $R_t$ với các phần tử $\{B_{it}\}_{i\in\mathcal K_t}$. Do đó, tổn thất trong (8) tương đương
+\begin{equation}P_{\rm loss}(t)=\sqrt{\|R_t-\hat v_s(S_t)\|^2}.\tag{14}\end{equation}
+Hiệu năng dự đoán dài hạn, tức tổng tổn thất có chiết khấu, là
+\begin{equation}P_{\rm loss}^\gamma(t)=\sum_{k=t}^{\infty}\gamma^{k-t}\sqrt{\|R_{k+1}-\hat v_s(S_{k+1})\|^2}.\tag{15}\end{equation}
+Mục tiêu thuật toán học là tìm chính sách dự đoán tối ưu $\pi$ để tối thiểu hóa tổn thất tích lũy có chiết khấu:
+\begin{equation}J_2(\pi)=\mathbb E(P_{\rm loss}^\gamma(t)\mid\pi).\tag{16}\end{equation}
+Bài toán dự đoán pin được viết thành
+\begin{align}\min_\pi\quad&J_2(\pi)\tag{17a}\\\text{với điều kiện}\quad&\text{(1) và (2)}.\tag{17b}\end{align}
+
+\subsection{Mạng dự đoán pin dựa trên LSTM sâu}
+\fig{04}{Mạng dự đoán pin dựa trên LSTM $\varphi_B(\theta_b)$, gồm tầng LSTM và tầng kết nối đầy đủ.}{fig:battery}
+Hình~\ref{fig:battery} minh họa kiến trúc mạng dự đoán LSTM, được gọi là bộ sinh dự đoán. Ở đầu khe $t$, BS quan sát $S_t$ rồi đưa vào tầng LSTM; tầng này xuất trạng thái pin dự đoán theo lô nhỏ $b_{\rm minibatch}\in\mathbb R^{\mathrm{batchsize}\times N}$. Tầng kết nối đầy đủ điều chỉnh kích thước véc-tơ đầu ra thành $b_t\in\mathbb R^{1\times N}$. BS công bố chính sách truy nhập vòng tròn. Sau khi UE truyền, BS nhận trạng thái pin thực $R_t$. Ký hiệu $\varphi_B(\theta_b)$ là bộ sinh dự đoán với đầu vào $S_t=\{X_t,M_t,G_t\}$ và đầu ra $\hat v(S_t)=[b_{1t},\ldots,b_{Nt}]$. $\theta_b$ gồm các tham số LSTM $\{w_1,\ldots,w_n\}$ và tham số tầng kết nối đầy đủ $w_f$, với $n$ là số đơn vị LSTM.
+
+Chính sách tốt trong trường hợp này tối thiểu hóa tổn thất dự đoán tích lũy có chiết khấu dựa trên các trạng thái quan sát. Chúng tôi dùng bộ nhớ phát lại $\mathcal D$ đã định nghĩa ở mục trước để lưu kinh nghiệm $(S_t,\hat v(S_t),R_t,S_{t+1})$. Mỗi khe lấy ngẫu nhiên bộ $(S_j,\hat v(S_j),R_j,S_{j+1})$ từ $\mathcal D$ để cập nhật $\theta_b$. Hạ gradient ngẫu nhiên được dùng để tối thiểu hóa tổn thất bằng cách điều chỉnh trọng số sau mỗi mẫu theo hướng giảm tổn thất mạnh nhất. Trọng số được cập nhật như sau:
+\begin{equation}\begin{split}\theta_b(j+1)&=\theta_b(j)-\frac{\alpha}{2}\nabla_{\theta_b(j)}[V_j-\hat v(S_j,\theta_b(j))]^2\\&=\theta_b(j)+\alpha[V_j-\hat v(S_j,\theta_b(j))]\\&\hspace{4em}\cdot\nabla_{\theta_b(j)}\hat v(S_j,\theta_b(j)),\end{split}\tag{18}\end{equation}
+trong đó $\alpha$ là bước học dương; $\hat v(S_j,\theta_b(j))$ là giá trị dự đoán được tham số hóa bởi $\theta_b(j)$; $\nabla_{\theta_b(j)}f(\cdot)$ là gradient của $f$ theo $\theta_b(j)$; $V_j$ là đầu ra mục tiêu ở bước huấn luyện thứ $j$. Chúng tôi dùng thuật toán đánh giá chính sách sai phân thời gian (TD) [32], cụ thể là TD(0), với sai số
+\begin{equation}\begin{split}\delta_j=R_{j+1}&+\gamma\hat v_s(S_{j+1},\theta_b(j))\\&-\hat v_s(S_j,\theta_b(j)).\end{split}\tag{19}\end{equation}
+Phép cập nhật (18) có thể thực hiện bằng $\theta_b(j+1)=\theta_b(j)+\alpha\delta_j\nabla_{\theta_b(j)}\hat v(S_j,\theta_b(j))$. Thuật toán dự đoán pin bằng LSTM sâu được tóm tắt trong Thuật toán 2.
+
+\begin{algorithmvn}{2}{Dự đoán pin dựa trên LSTM sâu}
+\item Khởi tạo bộ nhớ kinh nghiệm $\mathcal D$.
+\item Khởi tạo mạng sinh dự đoán $\varphi_B$ với trọng số ngẫu nhiên $\theta_b$.
+\item Khởi tạo môi trường và nhận trạng thái đầu $S_1$.
+\item Khởi tạo tổng số lượt $E_p$.
+\item \textbf{Với} $t=1,\ldots,E_p$ \textbf{thực hiện:}
+\item \quad Nhận đầu ra $\hat v(S_t)=b_t$ từ $\varphi_B(\theta_b(t))$ hiện tại.
+\item \quad Đưa $b_t$ vào trung tâm điều khiển truy nhập của BS.
+\item \quad BS lập lịch UE theo chính sách vòng tròn.
+\item \quad BS quảng bá chính sách đến mọi UE; các UE được chọn có $P\le B_{it}$ truyền thành công, các UE còn lại không thể truyền.
+\item \quad BS quan sát $R_t$ và trạng thái mới $S_{t+1}$.
+\item \quad Lưu $(S_t,\hat v(S_t),R_t,S_{t+1})$ vào $\mathcal D$.
+\item \quad Lấy lô nhỏ ngẫu nhiên các chuyển tiếp $(S_j,\hat v(S_j),R_j,S_{j+1})$ từ $\mathcal D$.
+\item \quad Tính sai số TD: $\delta_j=R_{j+1}+\gamma\hat v_s(S_{j+1},\theta_b(j))-\hat v_s(S_j,\theta_b(j))$.
+\item \quad Hạ gradient ngẫu nhiên để cập nhật $\theta_b$ theo $\theta_b(j+1)=\theta_b(j)+\alpha\delta_j\nabla_{\theta_b(j)}\hat v(S_j,\theta_b(j))$.
+\item \textbf{Kết thúc vòng lặp.}
+\end{algorithmvn}
+
+\section{Kết hợp điều khiển truy nhập và dự đoán pin dựa trên RL}
+Bằng cách xét chung điều khiển truy nhập và dự đoán pin, có thể nới lỏng yêu cầu phải biết trạng thái pin UE ở khe hiện tại để điều khiển truy nhập; khi đó, BS chỉ cần độ lợi kênh hiện tại ở mỗi khe.
+
+Cụ thể, chúng tôi đề xuất mạng điều khiển DQN dựa trên LSTM hai tầng, đặt tại BS và hoạt động như sau. Ở đầu mỗi khe $t$, tầng mạng LSTM thứ nhất dùng lịch sử để xuất trạng thái pin dự đoán của mọi UE. Các trạng thái này được đưa vào tầng thứ hai để sinh chính sách truy nhập. Sau đó, BS quảng bá lịch đến mọi UE theo đầu ra tầng thứ hai. Các UE được chọn thực hiện chính sách, truyền dữ liệu đến BS kèm trạng thái pin thực hiện tại $B_{it}$, $i\in\mathcal K_t$; thông tin này được lưu vào lịch sử để phục vụ dự đoán sau. UE không được chọn ở trạng thái nhàn rỗi. Cuối cùng BS nhận phần thưởng, là sự kết hợp giữa tổng tốc độ và tổn thất dự đoán. Mọi UE hoàn thành chuyển đổi năng lượng và lưu vào pin để dùng sau. Quy trình lặp lại ở khe tiếp theo.
+
+\subsection{Phát biểu bài toán}
+BS là bộ điều khiển tập trung dự đoán trạng thái pin UE và lập lịch tập con người dùng $\mathcal K\subseteq\mathcal N$ truy nhập đường lên ở mỗi khe. Tại khe $t$, trạng thái toàn hệ thống ký hiệu $S_t$. Bộ nhớ cửa sổ dài $W$ tại BS lưu: lịch sử lập lịch truy nhập, tức các chỉ thị $X_t=\{I_{ij}\}\in\mathbb R^{N\times W}$, với $i\in\mathcal N$, $j\in[t-W+1,t]$; lịch sử trạng thái pin dự đoán $M_t=\{b_{ij}\}\in\mathbb R^{N\times W}$ với cùng miền chỉ số; và lịch sử pin thực trong các tập UE được chọn $G_t=\{B_{ij}\}\in\mathbb R^{K\times W}$, với $i\in\mathcal K_j$ và $j\in[t-W+1,t]$. Độ lợi kênh ở khe $t$ là $H_t$, do đó $S_t=\{X_t,M_t,G_t,H_t\}$. Với $S_t$ và chính sách lập lịch $\pi$, hành động $A_t=\pi(S_t)$ được xác định bằng mạng điều khiển DQN ở Hình~\ref{fig:joint}.
+
+Hiệu năng giải pháp kết hợp phụ thuộc cả chính sách truy nhập và kết quả dự đoán pin, nên phần thưởng tức thời gồm tổng tốc độ nhận $\mathcal R_t$ trong (7) và tổn thất $P_{\rm loss}(t)$ trong (8), được xem là thành phần phạt lên tổng tốc độ. Phần thưởng tức thời tại trạng thái $S_t$ khi thực hiện $A_t$ là
+\begin{equation}\begin{split}R_t&=\mathcal R_t-\beta P_{\rm loss}(t)\\&=\sum_{i\in\mathcal K_t}z_{it}F\log\!\left(1+\frac{PH_{it}}{\sigma^2}\right)\\&\quad-\beta\sqrt{\sum_{i\in\mathcal K_t}|B_{it}-b_{it}|^2},\end{split}\tag{20}\end{equation}
+trong đó $\beta$ là hệ số phạt cân bằng hai đại lượng vật lý khác nhau. Hiệu năng dài hạn, tức tổng phần thưởng có chiết khấu từ khe $t$, là
+\begin{equation}\begin{split}R_t^\gamma&=\sum_{k=t}^{\infty}\gamma^{k-t}R_{k+1}\\&=\sum_{k=t}^{\infty}\gamma^{k-t}\Bigg[\sum_{i\in\mathcal K_{k+1}}z_{i(k+1)}F\\&\quad\cdot\log\!\left(1+\frac{PH_{i(k+1)}}{\sigma^2}\right)\\&\quad-\beta\sqrt{\sum_{i\in\mathcal K_{k+1}}|B_{i(k+1)}-b_{i(k+1)}|^2}\Bigg].\end{split}\tag{21}\end{equation}
+Mục tiêu học kết hợp là tìm chính sách lập lịch tối ưu $\pi$ để tối đa hóa phần thưởng tích lũy có chiết khấu:
+\begin{equation}J_3(\pi)=\mathbb E(R_t^\gamma\mid\pi).\tag{22}\end{equation}
+Bài toán kết hợp được phát biểu thành
+\begin{align}\max_\pi\quad&J_3(\pi)\tag{23a}\\\text{với điều kiện}\quad&\text{(1) và (2)},\tag{23b}\\&\sum_{i=1}^{N}I_{it}=K.\tag{23c}\end{align}
+
+\subsection{Mạng kết hợp dựa trên LSTM-DQN hai tầng}
+\fig{05}{Mạng điều khiển dựa trên LSTM-DQN hai tầng. Tầng thứ nhất dự đoán pin; tầng thứ hai sinh giá trị Q để điều khiển truy nhập; BS quảng bá chính sách đến các UE.}{fig:joint}
+Tiểu mục này trình bày mạng RL và thuật toán giải (23). Hình~\ref{fig:joint} biểu diễn kiến trúc mạng điều khiển lai mới kết hợp mạng LSTM với Q-learning sâu.
+
+Mạng trong Hình~\ref{fig:joint} chia thành hai tầng. Tầng thứ nhất là mạng dựa trên LSTM để dự đoán pin, gọi là bộ sinh dự đoán. Trong kịch bản thực tế với nguồn năng lượng chưa biết, BS không có thông tin về quá trình EH và trạng thái pin UE. Ở đầu khe $t$, đầu vào bộ sinh dự đoán là lịch sử trong một cửa sổ thời gian, gồm $X_t,M_t,G_t$, ký hiệu $S_t^1=\{X_t,M_t,G_t\}$. Tầng LSTM thứ nhất xuất dự đoán pin theo lô nhỏ $b_{\rm minibatch}\in\mathbb R^{\mathrm{batchsize}\times N}$. Một tầng kết nối đầy đủ theo sau điều chỉnh kích thước đầu ra thành $b_t\in\mathbb R^{1\times N}$. Ký hiệu $\varphi_B(\theta_b)$ là bộ sinh dự đoán, đầu vào $S_t^1$ và đầu ra $b_t=\{b_{1t},\ldots,b_{Nt}\}$. $\theta_b$ gồm tham số LSTM $\{w_1^1,\ldots,w_n^1\}$ và tham số kết nối đầy đủ $w_f^1$, với $n$ là số đơn vị LSTM.
+
+Tầng thứ hai là bộ sinh hành động tạo chính sách truy nhập, gồm tầng LSTM và tầng kết nối đầy đủ. Ở khe $t$, đầu vào gồm đầu ra của $\varphi_B$, tức $b_t=\varphi_B(S_t^1)$, và trạng thái kênh hiện tại $H_t$, ký hiệu $S_t^2=\{b_t,H_t\}$. Tầng LSTM xuất giá trị Q xấp xỉ theo lô nhỏ $Q_{\rm minibatch}(S_t^2,a)\in\mathbb R^{\mathrm{batchsize}\times L}$, với $L$ là kích thước không gian hành động và $a\in\mathcal A$. Tầng kết nối đầy đủ điều chỉnh kích thước thành $Q(S_t^2,a)\in\mathbb R^{1\times L}$. Cuối cùng, bộ sinh hành động xuất giá trị Q xấp xỉ $Q(S_t^2,a)$. Ký hiệu mạng này là $\varphi_A(\theta_a)$, đầu vào $S_t^2$, đầu ra $Q(S_t^2,a)\in\mathbb R^{1\times L}$. $\theta_a$ gồm tham số LSTM $\{w_1^2,\ldots,w_n^2\}$ và tham số kết nối đầy đủ $w_f^2$.
+
+Kết hợp hai bộ sinh, mạng LSTM-DQN hai tầng được biểu diễn là $\varphi_A(\varphi_B(X_t,M_t,G_t),H_t)$, với đầu vào toàn bộ $S_t=\{X_t,M_t,G_t,H_t\}$ và đầu ra xấp xỉ $Q(S_t,a)=Q(\{\varphi_B(X_t,M_t,G_t),H_t\},a)$.
+
+Trong mạng đề xuất, các tham số $\theta_b$ của bộ sinh dự đoán và $\theta_a$ của bộ sinh hành động được học chung. Tập tham số toàn mạng là $\theta=\{\theta_a,\theta_b\}$. Ở đầu khe $t$, BS nhận $S_t$. Bộ sinh $\varphi_B$ trước tiên xuất $b_t$, rồi BS lưu $b_t$ bằng cách cập nhật bộ nhớ lịch sử. Với trạng thái pin dự đoán và độ lợi kênh, bộ sinh hành động xuất $Q(S_t,a)$. Như Mục III, cân bằng khám phá và khai thác được thực hiện bằng lựa chọn $\epsilon$-tham lam [34]: BS chọn ngẫu nhiên với xác suất $\epsilon$ hoặc theo chính sách tham lam, chọn $A_t$ tối đa hóa $Q(S_t,A_t)$, với xác suất $1-\epsilon$.
+
+Sau khi thực hiện $A_t$, BS nhận phần thưởng tức thời $R_t$. Kinh nghiệm trước đó được lưu trong bộ nhớ phát lại $\mathcal D=\{e_1,\ldots,e_t\}$, với $e_t=(S_t,A_t,R_t,S_{t+1})$. Thay vì cập nhật Q bằng các chuyển tiếp của lượt hiện tại, lấy ngẫu nhiên $(\tilde s,\tilde a,\tilde r,\hat s)$ từ $\mathcal D$ [22]. Theo Q-learning, giá trị Q mục tiêu là $y_t=\tilde r+\gamma\max_{\hat a}Q(\hat s,\hat a;\theta^-)$, trong đó $Q(\hat s,\hat a;\theta^-)$ là hàm giá trị xấp xỉ với tham số $\theta^-=\{\theta_a^-,\theta_b^-\}$ lấy từ lần lặp trước.
+
+Hàm tổn thất cần tối thiểu hóa là
+\begin{equation}\begin{split}L_t(\theta)&=\big(y_t-Q(\tilde s,\tilde a;\theta)\big)^2\\&=\Big(\tilde r+\gamma\max_{\hat a}Q(\hat s,\hat a;\theta^-)\\&\hspace{4em}-Q(\tilde s,\tilde a;\theta)\Big)^2.\end{split}\tag{24}\end{equation}
+Cập nhật $\theta$ được thực hiện bằng gradient ngẫu nhiên $\nabla_\theta L_t(\theta)$. Trong gradient này, $\theta$ chứa tham số của cả hai tầng, tức $\theta=[\theta_a,\theta_b]$, nghĩa là bộ sinh dự đoán và mạng chính sách truy nhập được huấn luyện chung [35], [36]. Thuật toán tổng thể được tóm tắt trong Thuật toán 3.
+
+\begin{algorithmvn}{3}{Thuật toán cho bài toán kết hợp (23)}
+\item Khởi tạo bộ nhớ kinh nghiệm $\mathcal D$.
+\item Khởi tạo mạng sinh dự đoán $\varphi_B$ với $\theta_b$ ngẫu nhiên.
+\item Khởi tạo mạng sinh hành động $\varphi_A$ với $\theta_a$ ngẫu nhiên.
+\item Khởi tạo tổng số lượt $E_p$.
+\item \textbf{Với} $\mathrm{episode}=1,\ldots,E_p$:
+\item \quad Khởi tạo môi trường và trạng thái đầu $S_1=\{S_1^1,H_1\}$, $S_1^1=\{X_1,M_1,G_1\}$.
+\item \quad\textbf{Với} $t=1,\ldots,T$:
+\item \qquad Nhận trạng thái pin dự đoán $b_t=\varphi_B(S_t^1)$.
+\item \qquad Nhận đầu vào $S_t^2=\{\varphi_B(S_t^1),H_t\}$ cho $\varphi_A$.
+\item \qquad\textbf{Nếu} $\mathrm{random}()\le\epsilon$:
+\item \qquad\quad Chọn hành động ngẫu nhiên $A_t\in\mathcal A$.
+\item \qquad\textbf{Ngược lại:}
+\item \qquad\quad Dùng $\varphi_A$ tính $Q(S_t,a)$ cho mọi hành động.
+\item \qquad\quad Chọn $A_t=\arg\max_{a\in\mathcal A}Q(S_t,a;\theta)$.
+\item \qquad\textbf{Kết thúc nếu.}
+\item \qquad Thực hiện $A_t$, quan sát phần thưởng $R_t$.
+\item \qquad Nhận trạng thái mới $S_{t+1}=\{S_{t+1}^1,H_{t+1}\}$.
+\item \qquad Lưu $(S_t,A_t,R_t,S_{t+1})$ vào $\mathcal D$.
+\item \qquad Lấy lô nhỏ ngẫu nhiên $(\tilde s,\tilde a,\tilde r,\hat s)$ từ $\mathcal D$.
+\item \qquad Đặt $y_t=\tilde r$ nếu $t+1$ là bước cuối lượt ($t+1=E_p$); nếu không, $y_t=\tilde r+\gamma\max_{\hat a}Q(\hat s,\hat a;\theta_a^-)$.
+\item \qquad Hạ gradient ngẫu nhiên trên $L_t(\theta_a)=(y_t-Q(\tilde s,\tilde a;\theta_a))^2$ để cập nhật tham số mạng $\theta$.
+\item \quad\textbf{Kết thúc vòng lặp trong.}
+\item \textbf{Kết thúc vòng lặp ngoài.}
+\end{algorithmvn}
+
+\section{Kết quả mô phỏng}
+Trong mục này, chúng tôi minh họa hiệu năng các thuật toán RL đề xuất bằng mô phỏng. Các kết quả được thực hiện trong kịch bản đường lên LTE với một BS và 30 UE di chuyển ngẫu nhiên ở tốc độ 1 m/s. Quá trình năng lượng đến của UE được mô hình hóa bằng quá trình Poisson với các tốc độ đến khác nhau. Phạm vi tế bào là $500\,\mathrm m\times500\,\mathrm m$, với suy hao đường truyền $128.1+37.6\log(d)$, trong đó $d$ là khoảng cách truyền [37]. Tổng băng thông hệ thống là $F=5\,\mathrm{MHz}$ và hệ số phạt $\beta=10^2$. Mọi trạng thái pin được lượng tử hóa thành đơn vị nguyên, mỗi đơn vị 5 dBm, và công suất phát bằng 2 đơn vị.
+
+Mạng LSTM gồm 128 đơn vị; tầng kết nối đầy đủ dùng hàm kích hoạt tanh. Tốc độ học $\alpha=10^{-4}$ và hệ số chiết khấu $\gamma=0.99$. Mạng RL sâu được huấn luyện với kích thước lô nhỏ 16 và bộ đệm phát lại $10^5$. Tất cả kết quả mô phỏng dùng nền tảng học sâu TensorFlow 1.2.1.
+
+Để so sánh, chúng tôi xét: 1) chuẩn ngoại tuyến cho cận trên, với giả định BS biết hoàn hảo thông tin phi nhân quả về mọi quá trình ngẫu nhiên; 2) chính sách thiển cận (MP), một cách tiếp cận dựa trên dữ liệu phổ biến trong mô hình bài toán máy đánh bạc nhiều tay [14]; 3) lập lịch vòng tròn; và 4) lập lịch ngẫu nhiên. Phần thưởng được trình bày là trung bình trên cửa sổ trượt cố định 200 bước huấn luyện để phép so sánh mượt và tổng quát hơn.
+
+\fig{06}{Phần thưởng trung bình theo số bước huấn luyện. Chú giải: Offline—ngoại tuyến; Myopic Policy—chính sách thiển cận; Round-Robin Scheduling—lập lịch vòng tròn; Random Scheduling—lập lịch ngẫu nhiên.}{fig:reward}
+Trước hết, chúng tôi khảo sát Thuật toán 1 so với các phương pháp khác. Như Hình~\ref{fig:reward}, thuật toán học đề xuất luôn đạt phần thưởng trung bình cao hơn lập lịch vòng tròn và ngẫu nhiên. Điều này hợp lý vì vòng tròn chỉ xét công bằng truy nhập giữa các UE, còn lựa chọn ngẫu nhiên ra quyết định thiếu thông tin hơn nữa. Khi số bước huấn luyện tăng, DQN ban đầu ở giai đoạn khám phá không ổn định, sau đó dần vượt MP sau $1.8\times10^4$ bước. Cuối cùng, thuật toán hội tụ và ổn định. Nguyên nhân là MP luôn tập trung tối ưu tổng tốc độ hiện tại dựa trên niềm tin về pin [14], trong khi DQN xét hiệu năng dài hạn, giúp sử dụng tài nguyên hiệu quả hơn và đạt tổng tốc độ cao hơn. Khoảng cách hiệu năng giữa thuật toán đề xuất và cận trên ngoại tuyến cũng giảm khi số bước huấn luyện tăng.
+
+\fig{07}{Phần thưởng trung bình theo dung lượng pin và số kênh khả dụng. Trục ngang: số kênh khả dụng; trục dọc: phần thưởng trung bình (kbps).}{fig:capacity1}
+Chúng tôi cũng so sánh tổng tốc độ trung bình với số kênh khả dụng và dung lượng pin khác nhau. Từ Hình~\ref{fig:reward}, sau khi ổn định, phần thưởng trung bình của DQN cao hơn MP 11.93\%, cao hơn vòng tròn 19.47\% và cao hơn ngẫu nhiên 26.05\%; đồng thời thấp hơn cận trên ngoại tuyến 3.3\%. Hình~\ref{fig:capacity1} cho thấy DQN luôn vượt các phương pháp đối chiếu khi số kênh thay đổi từ 2 đến 20 và dung lượng pin từ 5 đến 10 đơn vị. Tổng tốc độ trung bình tăng theo số kênh khả dụng. Tăng dung lượng pin từ 5 lên 10 đơn vị làm giảm tràn pin, dẫn đến tổng tốc độ trung bình cao hơn.
+
+\fig{08}{Tổn thất dự đoán pin theo số bước huấn luyện: (a) toàn bộ quá trình; (b) phóng to giai đoạn 1000–2000 bước. Trục dọc: tổn thất dự đoán pin của mọi người dùng.}{fig:loss1}
+Với Thuật toán 2, chúng tôi mô phỏng tổng tổn thất dự đoán pin của mọi UE bằng thuật toán đề xuất, như Hình~\ref{fig:loss1}. Hình~\ref{fig:loss1}(a) cho thấy tổn thất khá lớn lúc đầu; khi tăng số bước huấn luyện, tổn thất giảm và ổn định sau khoảng 1000 bước. Hình~\ref{fig:loss1}(b) phóng to các giá trị tổn thất từ bước 1000 đến 2000. Tổn thất dự đoán pin UE trung bình trong hình khoảng 0.0013 đơn vị. Rõ ràng, tổn thất đủ nhỏ và mạng dự đoán LSTM sâu đề xuất có hiệu năng dự đoán tốt.
+
+\fig{09}{Tổng tốc độ trung bình theo số bước huấn luyện của giải pháp kết hợp. Trục dọc: tổng tốc độ trung bình (kbps).}{fig:rewardjoint}
+Cuối cùng, chúng tôi khảo sát cơ chế kết hợp trong Thuật toán 3. Tổng tốc độ trung bình và tổn thất dự đoán pin tương ứng được trình bày ở Hình~\ref{fig:rewardjoint}–\ref{fig:lossjoint}. Từ Hình~\ref{fig:rewardjoint}, các phương pháp dựa trên dữ liệu, MP và DQN, luôn tốt hơn vòng tròn và ngẫu nhiên. Điều này dễ hiểu vì hai phương pháp sau không xét tối ưu tổng tốc độ. DQN ban đầu ở giai đoạn khám phá không ổn định nên kém MP. Khi huấn luyện thêm, đúng như kỳ vọng, tổng tốc độ trung bình của DQN tăng vượt MP và ổn định sau khoảng $2.2\times10^4$ bước. So với cận trên ngoại tuyến, dù DQN chưa đạt cận trên, khoảng cách giữa hai phương pháp giảm khi số bước tăng. Sau khi ổn định, phần thưởng trung bình của thuật toán kết hợp cao hơn MP 9.96\%, cao hơn vòng tròn 21.1\%, cao hơn ngẫu nhiên 24.7\%, và thấp hơn lập lịch ngoại tuyến 4.14\%.
+
+\fig{10}{Tổng tốc độ trung bình theo dung lượng pin và số kênh khả dụng của giải pháp kết hợp.}{fig:capacityjoint}
+Tổng tốc độ trung bình với các số kênh khả dụng và dung lượng pin khác nhau được trình bày ở Hình~\ref{fig:capacityjoint}. DQN luôn vượt MP, vòng tròn và ngẫu nhiên khi số kênh thay đổi từ 2 đến 20 và dung lượng pin từ 5 đến 10 đơn vị. Tổng tốc độ trung bình của DQN cũng gần với cận trên. Ngoài ra, tổng tốc độ tăng khi dung lượng pin và số kênh khả dụng tăng, nhờ giảm tràn pin.
+
+\fig{11}{Tổn thất dự đoán pin theo số bước huấn luyện của giải pháp kết hợp: (a) toàn bộ quá trình; (b) phóng to giai đoạn 30000–32000 bước.}{fig:lossjoint}
+Hiệu năng mạng dự đoán pin tương ứng của cơ chế kết hợp được biểu diễn ở Hình~\ref{fig:lossjoint}. So với Hình~\ref{fig:rewardjoint}, tổn thất dự đoán pin đạt trạng thái ổn định sớm hơn tổng tốc độ trung bình. Nguyên nhân là đầu ra của mạng dự đoán pin là đầu vào chính của mạng điều khiển truy nhập; chỉ khi dự đoán pin đủ chính xác, BS mới sinh được chính sách lập lịch tốt để đạt tổng tốc độ cao. Từ Hình~\ref{fig:lossjoint}(a), tổn thất ban đầu khá lớn, giảm khi số bước tăng và ổn định sau khoảng 22000 bước. Hình~\ref{fig:lossjoint}(b) phóng to các giá trị từ bước 30000 đến 32000. Tổn thất dự đoán pin UE trung bình khoảng 0.0175 đơn vị. Tổn thất đủ nhỏ, cho thấy mạng LSTM sâu đề xuất cung cấp các giá trị dự đoán tốt.
+
+\section{Kết luận}
+Trong bài báo này, chúng tôi xây dựng ba phương pháp dựa trên RL để giải bài toán điều khiển truy nhập người dùng và dự đoán pin trong hệ thống truyền thông EH nhiều người dùng. Với chỉ thông tin nhân quả về kênh và trạng thái pin UE, thuật toán lập lịch LSTM-DQN được thiết kế để tìm chính sách tối ưu nhằm tối đa hóa tổng tốc độ đường lên có chiết khấu dài hạn, chỉ dựa trên thông tin hệ thống tức thời. Thuật toán dự đoán trạng thái pin dựa trên LSTM sâu được đề xuất để tối thiểu hóa tổn thất dự đoán. Tiếp đó, chúng tôi xét bài toán kết hợp và đề xuất mạng LSTM hai tầng được huấn luyện chung bằng Q-learning sâu, nhằm đồng thời tối đa hóa tổng tốc độ có chiết khấu dài hạn và tối thiểu hóa tổn thất dự đoán pin tích lũy. Kết quả mô phỏng trong các điều kiện khác nhau minh họa tính hiệu quả của những phương pháp RL đề xuất.
+
+\input{references.tex}
+\end{document}

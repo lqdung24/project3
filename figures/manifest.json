@@ -1,0 +1,123 @@
+[
+  {
+    "figure": 1,
+    "source_page": 3,
+    "crop_points": [
+      68,
+      54,
+      287,
+      225
+    ],
+    "file": "figure-01.pdf"
+  },
+  {
+    "figure": 2,
+    "source_page": 4,
+    "crop_points": [
+      310,
+      53,
+      565,
+      205
+    ],
+    "file": "figure-02.pdf"
+  },
+  {
+    "figure": 3,
+    "source_page": 5,
+    "crop_points": [
+      314,
+      55,
+      562,
+      239
+    ],
+    "file": "figure-03.pdf"
+  },
+  {
+    "figure": 4,
+    "source_page": 7,
+    "crop_points": [
+      50,
+      54,
+      300,
+      241
+    ],
+    "file": "figure-04.pdf"
+  },
+  {
+    "figure": 5,
+    "source_page": 8,
+    "crop_points": [
+      313,
+      54,
+      564,
+      327
+    ],
+    "file": "figure-05.pdf"
+  },
+  {
+    "figure": 6,
+    "source_page": 10,
+    "crop_points": [
+      58,
+      54,
+      291,
+      243
+    ],
+    "file": "figure-06.pdf"
+  },
+  {
+    "figure": 7,
+    "source_page": 10,
+    "crop_points": [
+      58,
+      273,
+      292,
+      459
+    ],
+    "file": "figure-07.pdf"
+  },
+  {
+    "figure": 8,
+    "source_page": 10,
+    "crop_points": [
+      320,
+      54,
+      555,
+      243
+    ],
+    "file": "figure-08.pdf"
+  },
+  {
+    "figure": 9,
+    "source_page": 10,
+    "crop_points": [
+      320,
+      273,
+      555,
+      458
+    ],
+    "file": "figure-09.pdf"
+  },
+  {
+    "figure": 10,
+    "source_page": 11,
+    "crop_points": [
+      57,
+      54,
+      292,
+      236
+    ],
+    "file": "figure-10.pdf"
+  },
+  {
+    "figure": 11,
+    "source_page": 11,
+    "crop_points": [
+      58,
+      264,
+      291,
+      449
+    ],
+    "file": "figure-11.pdf"
+  }
+]

@@ -1,0 +1,51 @@
+% Compile with XeLaTeX or Tectonic; do not use pdfLaTeX.
+\documentclass[10pt,aspectratio=169]{beamer}
+\errorcontextlines=50
+
+% Load the bundled Moloch theme, without a system-wide installation.
+\makeatletter
+\def\input@path{{theme/}}
+\makeatother
+\usetheme[progressbar=frametitle]{moloch}
+
+\usepackage{fontspec}
+\setmainfont{FreeSerif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\graphicspath{{../figures/}{figures/}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{page number in head/foot}[totalframenumber]
+\setbeamertemplate{caption}[numbered]
+
+% \renewcommand{\figurename}{Hình}
+% \renewcommand{\tablename}{Bảng}
+
+% Edit your presentation information here.
+\title{Báo cáo Project III}
+\subtitle{Reinforcement Learning based Multi-Access Control and Battery Prediction with Energy Harvesting in IoT Systems}
+\author{
+  Sinh viên: Lê Quang Dũng 20235301\\[0.4em]
+  GVHD: TS. Đinh Thị Hà Ly
+}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \maketitle
+\end{frame}
+
+\begin{frame}{Nội dung}
+  \tableofcontents
+\end{frame}
+
+\input{w9}
+\input{w10}
+\input{w11}
+
+\begin{frame}[standout]
+  Cảm ơn!\\[0.5em]
+  Câu hỏi và thảo luận
+\end{frame}
+
+\end{document}
